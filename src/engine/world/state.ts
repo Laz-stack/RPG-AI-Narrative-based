@@ -97,6 +97,8 @@ export interface RunLedger {
   peakPressure: number;
   /** Key NPC ids who were in the party at the end. */
   finalParty: string[];
+  /** How the Final Beat was reached. */
+  finaleRoute: 'fight' | 'confront' | 'prepared' | 'ritual' | null;
 }
 
 export interface DirectorMemory {
@@ -218,6 +220,7 @@ export function startRun(seed: RunSeed, player: { hp: number; resource: number }
       beatApproaches: {},
       peakPressure: 1,
       finalParty: [],
+      finaleRoute: null,
     },
     director: {
       lastMajorTick: -99,

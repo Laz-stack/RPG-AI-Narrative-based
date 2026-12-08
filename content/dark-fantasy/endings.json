@@ -1,0 +1,89 @@
+{
+  "endings": [
+    {
+      "id": "tide-turned",
+      "title": "The Tide Turned",
+      "bad": false,
+      "priority": 5,
+      "available": {"all": [{"metric": "deaths", "op": "==", "value": 0}, {"metric": "peakPressure", "op": "<", "value": 8}, {"metric": "alliesCount", "op": ">=", "value": 2}]},
+      "choice": "Finish it cleanly, and let the coast never learn how close it came.",
+      "text": "You {objective}, and the sea goes quiet. By spring the fishing boats are back on the water, and the children of the coast grow up thinking the Tide was a story their grandparents told to frighten them."
+    },
+    {
+      "id": "quiet-pact",
+      "title": "The Quiet Pact",
+      "bad": false,
+      "priority": 4,
+      "available": {"any": [{"finale": ["prepared", "confront", "ritual"]}, {"metric": "wordsShare", "op": ">=", "value": 0.5}, {"objective": ["bargain"]}]},
+      "choice": "Make terms with what lies beneath, and keep them, whatever they cost later.",
+      "text": "There is no victory, only an agreement. The sea keeps to its shore, and every year on the longest night someone from the coast walks into the water and does not come back. They go willingly. Most of them."
+    },
+    {
+      "id": "drowned-crown",
+      "title": "The Drowned Crown",
+      "bad": false,
+      "priority": 4,
+      "available": {"any": [{"objective": ["claim"]}, {"all": [{"metric": "combatShare", "op": ">=", "value": 0.45}, {"metric": "antagonistDefeated", "op": "==", "value": 1}]}]},
+      "choice": "Take the power for yourself. Someone has to hold it.",
+      "text": "You take what the Antagonist wanted and find it fits you better. The Tide answers to you now. The coast is safe, and it is yours, and nobody is brave enough to ask what you hear at night."
+    },
+    {
+      "id": "last-ships",
+      "title": "The Last Ships",
+      "bad": false,
+      "priority": 3,
+      "available": {"any": [{"objective": ["escape"]}, {"metric": "peakPressure", "op": ">=", "value": 8}, {"flag": "threat-broke"}]},
+      "choice": "Let the coast go. Save the people, not the land.",
+      "text": "You give the coast to the sea. Every boat that can float carries someone inland or out across the strait, and the old kingdom becomes a line on the map that no longer matches anything. The survivors remember you as the one who made them leave."
+    },
+    {
+      "id": "price-paid",
+      "title": "The Price Paid",
+      "bad": false,
+      "priority": 2,
+      "available": {"metric": "cluesKnown", "op": ">=", "value": 3},
+      "choice": "Pay the price yourself, so no one else has to.",
+      "text": "You understood, at the end, what the Tide was owed, and you paid it with the only thing that was truly yours. The water closes over you. Above, the sun comes out on a calm sea, and a coast that will build you a chapel and get your face wrong."
+    },
+    {
+      "id": "salt-in-the-wound",
+      "title": "Salt in the Wound",
+      "bad": false,
+      "priority": 1,
+      "available": {"all": []},
+      "choice": "End it, whatever is left standing afterwards.",
+      "text": "You {objective}, but too much was lost on the way for anyone to call it a victory. The bells ring for the dead for a month. Then the coast goes back to work, quieter than before."
+    },
+    {
+      "id": "fallen-at-the-end",
+      "title": "Fallen at the End",
+      "bad": true,
+      "priority": 0,
+      "available": {"all": []},
+      "choice": "",
+      "text": "You came so close. The Antagonist stands over you as the water rises, and the last thing you hear is the singing, very near now, and almost kind."
+    },
+    {
+      "id": "worn-down",
+      "title": "Worn Down",
+      "bad": true,
+      "priority": 0,
+      "available": {"all": []},
+      "choice": "",
+      "text": "One defeat too many. You cannot get up, and nobody comes. The Tide does not hurry. It knows it has time."
+    }
+  ],
+  "methodLines": {
+    "fight": "It ended in steel, at the bottom of the world, with {antagonist} at your feet.",
+    "prepared": "It ended without a blade drawn, because {ally} stood beside you when it mattered.",
+    "ritual": "It ended in old words and the weight of the {item} in your hands.",
+    "confront": "It ended in a conversation no one else will ever believe."
+  },
+  "costLines": {
+    "deaths": "{names} did not live to see it.",
+    "betrayal": "You still think about {name}, and what they were.",
+    "threatBroke": "Half the coast is under water, and it is not coming back.",
+    "companions": "{names} stood with you at the end.",
+    "alone": "You faced the end alone."
+  }
+}

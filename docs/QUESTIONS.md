@@ -29,3 +29,9 @@ Things the spec did not settle. For each I picked the safest option and kept goi
 17. **Bosses.** The Antagonist (finale) and a betrayer bring one guard per Companion. Boss health also scales with party size, so a lone hero can still win (about 1 in 3 at average timing skill, against about 2 in 3 with a full party).
 18. **Timing skill matters a lot.** With simulated dodging and parrying, the final battle is won about 45% of the time at poor timing, 67% at average and 93% at good timing. The assist option adds 0.3 to timing skill. Tell me if bosses should be easier.
 19. **HP carries between Fights.** After a won Fight, anyone knocked out gets back up at 25% HP. Rest restores everything (2 minutes, 1 day, +1 pressure).
+
+## M5
+
+20. **Ending set.** Six good Endings: The Tide Turned (clean: no deaths, pressure stayed under 8, 2+ allies), The Quiet Pact (finale won without the battle, or mostly words, or a bargain objective), The Drowned Crown (claim objective, or a combat-heavy run that beat the Antagonist), The Last Ships (escape objective, or pressure reached 8, or the threat broke), The Price Paid (3+ clues known), and Salt in the Wound (always available). Bad: Fallen at the End, Worn Down. At most 3 are offered, best first; there are always at least 2 to choose from.
+21. **Battle finales.** When the seed's finale type is "battle" and you won it in battle, the top Ending is chosen for you. A "battle then choice" finale still lets you choose after winning.
+22. **Fighter bots lose the final battle about 1 in 4 times** (Fallen at the End), the other styles rarely do because they reach the finale another way. That matches note 18; tell me if the last battle should be easier.

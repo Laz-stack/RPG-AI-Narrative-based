@@ -44,6 +44,15 @@ export const METRICS = [
   /** 1 if the twist Key NPC is alive, not yet betrayed and in the party. */
   'twistInParty',
   'twistAvailable',
+  'peakPressure',
+  /** Share of all Approaches used that were fights (0 to 1). */
+  'combatShare',
+  /** Share of all Approaches used that were talk or read (0 to 1). */
+  'wordsShare',
+  /** Companions in the party right now. */
+  'companions',
+  /** 1 if the finale was won in battle. */
+  'antagonistDefeated',
 ] as const;
 export type Metric = (typeof METRICS)[number];
 
@@ -53,7 +62,10 @@ export type Condition =
   | { not: Condition }
   | { metric: Metric; op: '>=' | '<=' | '>' | '<' | '=='; value: number }
   | { flag: string }
-  | { status: 'playing' | 'finale' | 'ended' };
+  | { status: 'playing' | 'finale' | 'ended' }
+  /** How the Final Beat was reached. */
+  | { finale: ('fight' | 'confront' | 'prepared' | 'ritual')[] }
+  | { objective: ('seal' | 'destroy' | 'bargain' | 'claim' | 'escape')[] };
 
 export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
   z.union([
@@ -67,6 +79,8 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
     }),
     z.object({ flag: z.string() }),
     z.object({ status: z.enum(['playing', 'finale', 'ended']) }),
+    z.object({ finale: z.array(z.enum(['fight', 'confront', 'prepared', 'ritual'])) }),
+    z.object({ objective: z.array(z.enum(['seal', 'destroy', 'bargain', 'claim', 'escape'])) }),
   ]),
 );
 
@@ -87,6 +101,7 @@ export function computeMetrics(seed: RunSeed, state: WorldState): Record<Metric,
   const twist = state.npcs[seed.twist.npcId]!;
   const region = seed.regions.find((r) => r.id === state.location)!;
   const stances = Object.values(state.factions).map((f) => f.stance);
+  const approachTotal = Object.values(state.ledger.approaches).reduce((a, b) => a + b, 0);
   return {
     pressure: state.pressure,
     minutes: state.clock.minutes,
@@ -120,13 +135,25 @@ export function computeMetrics(seed: RunSeed, state: WorldState): Record<Metric,
     'approach.fight': state.ledger.approaches.fight,
     twistInParty: twist.alive && !twist.betrayed && twist.inParty ? 1 : 0,
     twistAvailable: twist.alive && !twist.betrayed ? 1 : 0,
+    peakPressure: state.ledger.peakPressure,
+    combatShare: approachTotal ? state.ledger.approaches.fight / approachTotal : 0,
+    wordsShare: approachTotal ? (state.ledger.approaches.talk + state.ledger.approaches.read) / approachTotal : 0,
+    companions: state.party.length - 1,
+    antagonistDefeated: state.ledger.finaleRoute === 'fight' ? 1 : 0,
   };
 }
 
-export function evaluate(cond: Condition, metrics: Record<Metric, number>, state: WorldState): boolean {
-  if ('all' in cond) return cond.all.every((c) => evaluate(c, metrics, state));
-  if ('any' in cond) return cond.any.some((c) => evaluate(c, metrics, state));
-  if ('not' in cond) return !evaluate(cond.not, metrics, state);
+export function evaluate(
+  cond: Condition,
+  metrics: Record<Metric, number>,
+  state: WorldState,
+  seed?: RunSeed,
+): boolean {
+  if ('all' in cond) return cond.all.every((c) => evaluate(c, metrics, state, seed));
+  if ('any' in cond) return cond.any.some((c) => evaluate(c, metrics, state, seed));
+  if ('not' in cond) return !evaluate(cond.not, metrics, state, seed);
+  if ('finale' in cond) return state.ledger.finaleRoute !== null && cond.finale.includes(state.ledger.finaleRoute);
+  if ('objective' in cond) return !!seed && cond.objective.includes(seed.finale.objective);
   if ('flag' in cond) return state.flags.includes(cond.flag);
   if ('status' in cond) return state.status.kind === cond.status;
   const v = metrics[cond.metric];

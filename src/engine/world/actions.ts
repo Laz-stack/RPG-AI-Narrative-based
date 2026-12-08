@@ -11,6 +11,7 @@ import { enemyCountFor, levelFromBeats, scaledClassStats } from '../combat/stats
 import type { GenrePack } from '../content/loader.js';
 import type { Approach } from '../content/schema.js';
 import type { EventLibrary } from '../director/events.js';
+import { chooseEnding, loadEndings } from '../endings.js';
 import { Rng } from '../rng.js';
 import type { Route, RunSeed } from '../runSeed.js';
 import { effectiveSeed, routeUsableNow } from './progress.js';
@@ -51,7 +52,9 @@ export type Action =
   | { type: 'recruit'; npcId: string }
   | { type: 'dismiss'; npcId: string }
   | { type: 'rest' }
-  | { type: 'resolve-fight'; result: FightResult };
+  | { type: 'resolve-fight'; result: FightResult }
+  /** At the finale: settle the Run on one of the offered Endings. */
+  | { type: 'choose-ending'; endingId: string };
 
 export interface ActionOption {
   action: Action;
@@ -199,6 +202,9 @@ export function applyAction(ctx: EngineContext, prev: WorldState, action: Action
   const ticks: StoryTick[] = [];
   if (state.status.kind === 'ended') throw new Error('The Run has ended');
 
+  if (action.type === 'choose-ending') {
+    return { state: chooseEnding(ctx, prev, action.endingId, loadEndings(ctx.seed.genre)), ticks };
+  }
   if (action.type === 'resolve-fight') {
     resolveFight(ctx, state, action.result, ticks);
   } else {
@@ -410,8 +416,15 @@ export function completeRoute(
   rescaleParty(ctx, state);
   ticks.push({ kind: 'beat-complete', subject: beat.id });
   if (beat.final) {
-    state.status = { kind: 'finale', routeId: route.id, finale: route.finale ?? 'confront' };
+    const finale = route.finale ?? 'confront';
+    state.status = { kind: 'finale', routeId: route.id, finale };
+    state.ledger.finaleRoute = finale;
     state.ledger.finalParty = state.party.filter((m) => m.id !== 'player').map((m) => m.id);
+    // The whole Truth comes out at the end, however the player got there.
+    if (!state.knownFacts.includes(ctx.seed.truth.revealFactId)) {
+      state.knownFacts.push(ctx.seed.truth.revealFactId);
+      addJournal(state, 'clue', ctx.seed.facts.find((f) => f.id === ctx.seed.truth.revealFactId)!.text);
+    }
   }
 }
 
