@@ -22,7 +22,8 @@ const STOPWORDS = new Set(
   started hear heard half save give gave given make made get got go goes went see saw seen look want need keep
   kept like well back time day days night people thing nothing something everything someone anyone exactly
   secretly before used use put find found think thought mean right wrong good bad old new great little
-  away yes yet because while until since though both either neither enough already`
+  away yes yet because while until since though both either neither enough already along around behind
+  across toward towards near far inside outside`
     .split(/\s+/)
     .filter(Boolean),
 );
@@ -73,10 +74,12 @@ export function signatureOf(fact: Fact, publicText: string): FactSignature {
 /** Facts the line hints at, by id. */
 export function findLeaks(line: string, forbidden: Fact[], publicText: string): string[] {
   const used = contentStems(line);
+  // Proper nouns only count when used as names ("the Harbor Master", not "the harbor wall").
+  const names = new Set(words(line).filter((w) => /^[A-Z]/.test(w)).map(stem));
   const out: string[] = [];
   for (const fact of forbidden) {
     const sig = signatureOf(fact, publicText);
-    const strongHit = [...sig.strong].some((w) => used.has(w));
+    const strongHit = [...sig.strong].some((w) => names.has(w));
     const weakHits = [...sig.weak].filter((w) => used.has(w)).length;
     if (strongHit || (sig.weak.size >= 2 && weakHits >= sig.threshold)) out.push(fact.id);
   }
@@ -95,7 +98,7 @@ export function publicTextOf(ctx: EngineContext, _state: WorldState, allowedFact
     seed.finale.brief,
     ...Object.values(pack.meta.displayNames),
     ...seed.npcs.flatMap((n) => [n.name, n.occupation, n.want, n.fear]),
-    ...seed.regions.map((r) => r.name),
+    ...seed.regions.map((r) => `${r.name} ${r.description}`),
     ...seed.factions.map((f) => `${f.name} ${f.want}`),
     ...seed.items.map((i) => i.name),
     ...allowedFactIds.map((id) => seed.facts.find((f) => f.id === id)?.text ?? ''),

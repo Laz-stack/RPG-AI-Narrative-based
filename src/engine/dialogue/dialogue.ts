@@ -12,6 +12,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
+import { extractJson } from '../ai/client.js';
 import { CONTENT_ROOT } from '../content/loader.js';
 import { Rng } from '../rng.js';
 import type { Fact, KeyNpc } from '../runSeed.js';
@@ -461,12 +462,4 @@ export function checkLine(ctx: EngineContext, state: WorldState, prompt: Dialogu
   const leaked = findLeaks(line, forbidden, publicTextOf(ctx, state, prompt.allowedFactIds));
   if (leaked.length) problems.push(`hints at facts it may not know: ${leaked.join(', ')}`);
   return problems;
-}
-
-/** Models often wrap JSON in prose or code fences; take the outermost object. */
-export function extractJson(raw: string): string {
-  const start = raw.indexOf('{');
-  const end = raw.lastIndexOf('}');
-  if (start < 0 || end <= start) throw new Error('no JSON object in reply');
-  return raw.slice(start, end + 1);
 }

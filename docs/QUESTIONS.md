@@ -42,3 +42,11 @@ Things the spec did not settle. For each I picked the safest option and kept goi
 24. **Who says what.** Rumors need trust 1 or fear 2; an NPC's own secret needs trust 4 or fear 4. The Truth and the twist are never told in dialogue; the story reveals them. At trust 2+, an appeal or a promise lets the AI volunteer one more fact if it fits.
 25. **Each question once a day** per NPC; a promise to reassure works once per NPC ever; the AI may nudge trust by 1 at most once per NPC per day. Threats raise fear and lower trust, and frightened NPCs talk.
 26. **The leak filter is a second line of defense.** It always catches the Truth and the twist when repeated, and most clues, but only about half of NPC secrets, because many are short phrases ("they are not who they say they are") with no rare words. The first line is that the prompt never contains facts the NPC may not say. If you write new secrets, give them a distinctive noun.
+
+## M7
+
+27. **Provider details are unverified.** The DeepSeek and GLM base URLs and model names in `ai-settings.example.json` are from memory, and MiMo is a placeholder. Check them before the first real run.
+28. **Token budget.** On the fake model a Run costs about 9,000 tokens (1 flavor call, about 15 Director calls, 6 NPC lines). Real play will have more NPC lines; expect roughly 15,000 to 25,000 tokens a Run. The harness measures the real number per model.
+29. **One retry, then fall back.** A bad reply is sent back once with the reason; a second failure uses the rules or a pre-written line. Transport failures (timeouts, 5xx) get the same single retry. Timeout is 20 seconds per call; the slow fake profile shows a p95 near 7 seconds, which would feel slow on a phone for NPC lines. Consider a cheaper, faster model for dialogue.
+30. **JSON mode** (`response_format: json_object`) is on by default; turn it off per model with `"jsonMode": false` if a provider rejects it. Replies wrapped in prose or code fences are still accepted.
+31. **Seed flavor is checked for leaks too**, against every hidden fact, and the twist about a drowned rival was reworded ("came back with salt-white eyes") so the leak filter can recognize it.

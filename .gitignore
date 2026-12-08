@@ -2,3 +2,4 @@ node_modules/
 saves/
 reports/
 .env
+ai-settings.json

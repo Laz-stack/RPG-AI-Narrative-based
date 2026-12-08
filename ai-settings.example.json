@@ -1,0 +1,31 @@
+{
+  "models": [
+    { "name": "fake-good", "provider": "fake", "profile": "good" },
+    { "name": "fake-sloppy", "provider": "fake", "profile": "sloppy" },
+    {
+      "name": "deepseek",
+      "provider": "openai-compatible",
+      "baseUrl": "https://api.deepseek.com/v1",
+      "model": "deepseek-chat",
+      "keyEnv": "DEEPSEEK_API_KEY",
+      "note": "Check the base URL and model name against the provider's docs before use."
+    },
+    {
+      "name": "glm",
+      "provider": "openai-compatible",
+      "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+      "model": "glm-4-flash",
+      "keyEnv": "GLM_API_KEY",
+      "note": "Check the base URL and model name against the provider's docs before use."
+    },
+    {
+      "name": "mimo",
+      "provider": "openai-compatible",
+      "baseUrl": "https://example.invalid/v1",
+      "model": "mimo-model-name",
+      "keyEnv": "MIMO_API_KEY",
+      "note": "Fill in the provider's OpenAI-compatible base URL and model name."
+    }
+  ],
+  "roles": { "director": "fake-good", "dialogue": "fake-good", "flavor": "fake-good" }
+}
