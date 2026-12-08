@@ -11,3 +11,13 @@ Things the spec did not settle. For each I picked the safest option and kept goi
 5. **Map shape.** 3 or 4 Regions: the hub (depth 0), one or two Regions around it (depth 1), and the deep Region (depth 2) where the Final Beat happens. Every Region except the hub has a Lock. The first Beat always happens in the hub.
 6. **Allies are won through a favor.** Each Key NPC (except the Antagonist) has one favor Route; doing it makes them trust you. Favors are never fights, so an ally is always reachable without combat.
 7. **"Fragile" check.** Losing any one Key NPC at any time must still leave a way to the Final Beat. A fight Route counts for this check, so a pacifist Run can still be blocked by a death (only the no-death pacifist path is guaranteed).
+
+## M3
+
+8. **Story ticks.** I added "a Fight was lost" to the spec's list of ticks (Beat done, Key NPC dies or changes sides, new Region, days pass), so the Director notices struggling at once instead of a day later.
+9. **Enemies block a Region.** While an active Encounter is where you stand, you must fight, sneak past or talk past it before using Routes or chests there. This is what makes Encounters matter in a text prototype. At most one Encounter is active per Region.
+10. **Time.** Minutes per action are estimates (route 1.75, travel 0.9, chest 0.5, Fight 2 to 3). One in-game day passes every 6 real minutes, or when you rest. These will need re-tuning once real 3D walking exists.
+11. **Pressure clock** runs 0 to 10. At 10 the threat "breaks": a flag is set, enemies get one tier stronger and a large Encounter appears. It is not a game over.
+12. **Three lost Fights** end the Run with a bad Ending ("worn down"); losing the final battle also does ("fallen at the end"). Other losses are Setbacks: pressure +1, a Companion's trust -1, and you fall back one Region.
+13. **Betrayal timing.** The twist fires once the player is about 60% through the ordinary Beats. A "none" twist (the mentor caused it) only reveals the fact and costs some trust; "leave" removes the NPC and raises pressure; "fight" starts a Fight against their Class or True form.
+14. **Rest** fully heals the party but costs a day and +1 pressure, so it's a real choice.

@@ -1,10 +1,206 @@
 [
-  {"id": "saltmere-village", "name": "Saltmere", "kind": "hub", "description": "A fishing village on stilts, half its lower streets already under water.", "sceneryVariants": ["fog off the bay", "a market day in the rain", "boats hauled up on the green after the last rise"], "chestSpots": ["net-loft", "chapel crypt door", "tavern cellar", "boathouse rafters"], "encounterSpots": ["the flooded lane", "the drying racks", "the old pier"], "enemies": ["drowned-thrall", "cult-zealot"]},
-  {"id": "gullhaven-port", "name": "Gullhaven", "kind": "hub", "description": "The last working port on the coast, crowded with refugees and guild guards.", "sceneryVariants": ["ships burning in the harbor", "a refugee camp on the quay", "lanterns strung for a vigil"], "chestSpots": ["customs house", "guild warehouse", "harbor chapel", "rope-walk"], "encounterSpots": ["the fish market", "the custom quay", "the back alleys"], "enemies": ["drowned-thrall", "crown-soldier"]},
-  {"id": "salt-marsh", "name": "the Weeping Marsh", "kind": "wild", "description": "Reed-beds and drowned farms where the Tide pooled and never left.", "sceneryVariants": ["will-o'-wisps over the reeds", "a dry spell, cracked mud", "drowned cattle in the shallows"], "chestSpots": ["a sunken cart", "a heron's island", "a reed-cutter's hut"], "encounterSpots": ["the causeway", "the drowned farm", "the eel pools"], "enemies": ["drowned-thrall", "marsh-hag"]},
-  {"id": "cliff-path", "name": "the Gull Cliffs", "kind": "wild", "description": "A goat path over the sea cliffs, honeycombed with smugglers' caves.", "sceneryVariants": ["a gale off the sea", "nesting season, screaming gulls", "a clear night full of stars"], "chestSpots": ["a cave cache", "a wrecked signal tower", "a hermit's ledge"], "encounterSpots": ["the narrow ledge", "the cave mouth", "the cairn field"], "enemies": ["cult-zealot", "marsh-hag"]},
-  {"id": "flooded-keep", "name": "Blackwater Keep", "kind": "interior", "description": "A fortress whose lower halls the sea has taken; the garrison holds the upper floors.", "sceneryVariants": ["torchlight and dripping water", "a feast hall gone silent", "the bells ringing on their own"], "chestSpots": ["the armory", "the lord's study", "a flooded chapel", "the gatehouse"], "encounterSpots": ["the great hall", "the flooded stair", "the barracks"], "enemies": ["crown-soldier", "drowned-thrall"]},
-  {"id": "cathedral", "name": "the Cathedral of Saint Orme", "kind": "interior", "description": "A drowned cathedral whose choir still sings at the hours, with no one in the stalls.", "sceneryVariants": ["candles lit by no one", "stained glass lit from below", "the nave knee-deep in seawater"], "chestSpots": ["the reliquary", "the bell tower", "the vestry", "the ossuary"], "encounterSpots": ["the nave", "the cloister", "the crypt stair"], "enemies": ["cult-zealot", "crown-soldier"]},
-  {"id": "sunken-crypts", "name": "the Sunken Crypts", "kind": "deep", "description": "Catacombs beneath the coast that the sea has filled, lit by something under the water.", "sceneryVariants": ["the water glowing green", "dry for one hour at low tide", "bones arranged into words"], "chestSpots": ["a founder's tomb", "an altar niche", "a collapsed gallery"], "encounterSpots": ["the drowned gallery", "the ossuary pool", "the last stair"], "enemies": ["drowned-thrall", "abyssal-knight"]},
-  {"id": "breach", "name": "the Breach", "kind": "deep", "description": "The place where the sea floor opened, now a stair of wet stone down into the dark.", "sceneryVariants": ["the sea held back like a wall", "a storm overhead, calm below", "whale-song echoing up the stair"], "chestSpots": ["a drowned shrine", "a wreck on the stair", "a ward-stone base"], "encounterSpots": ["the upper stair", "the drowned shrine", "the lip of the breach"], "enemies": ["abyssal-knight", "marsh-hag"]}
+  {
+    "id": "saltmere-village",
+    "name": "Saltmere",
+    "kind": "hub",
+    "description": "A fishing village on stilts, half its lower streets already under water.",
+    "sceneryVariants": [
+      "fog off the bay",
+      "a market day in the rain",
+      "boats hauled up on the green after the last rise"
+    ],
+    "chestSpots": [
+      "net-loft",
+      "chapel crypt door",
+      "tavern cellar",
+      "boathouse rafters"
+    ],
+    "encounterSpots": [
+      "the flooded lane",
+      "the drying racks",
+      "the old pier"
+    ],
+    "enemies": [
+      "drowned-thrall",
+      "cult-zealot"
+    ]
+  },
+  {
+    "id": "gullhaven-port",
+    "name": "Gullhaven",
+    "kind": "hub",
+    "description": "The last working port on the coast, crowded with refugees and guild guards.",
+    "sceneryVariants": [
+      "ships burning in the harbor",
+      "a refugee camp on the quay",
+      "lanterns strung for a vigil"
+    ],
+    "chestSpots": [
+      "customs house",
+      "guild warehouse",
+      "harbor chapel",
+      "rope-walk"
+    ],
+    "encounterSpots": [
+      "the fish market",
+      "the custom quay",
+      "the back alleys"
+    ],
+    "enemies": [
+      "drowned-thrall",
+      "crown-soldier"
+    ]
+  },
+  {
+    "id": "salt-marsh",
+    "name": "the Weeping Marsh",
+    "kind": "wild",
+    "description": "Reed-beds and drowned farms where the Tide pooled and never left.",
+    "sceneryVariants": [
+      "will-o'-wisps over the reeds",
+      "a dry spell, cracked mud",
+      "drowned cattle in the shallows"
+    ],
+    "chestSpots": [
+      "sunken cart",
+      "heron's island",
+      "reed-cutter's hut"
+    ],
+    "encounterSpots": [
+      "the causeway",
+      "the drowned farm",
+      "the eel pools"
+    ],
+    "enemies": [
+      "drowned-thrall",
+      "marsh-hag"
+    ]
+  },
+  {
+    "id": "cliff-path",
+    "name": "the Gull Cliffs",
+    "kind": "wild",
+    "description": "A goat path over the sea cliffs, honeycombed with smugglers' caves.",
+    "sceneryVariants": [
+      "a gale off the sea",
+      "nesting season, screaming gulls",
+      "a clear night full of stars"
+    ],
+    "chestSpots": [
+      "cave cache",
+      "wrecked signal tower",
+      "hermit's ledge"
+    ],
+    "encounterSpots": [
+      "the narrow ledge",
+      "the cave mouth",
+      "the cairn field"
+    ],
+    "enemies": [
+      "cult-zealot",
+      "marsh-hag"
+    ]
+  },
+  {
+    "id": "flooded-keep",
+    "name": "Blackwater Keep",
+    "kind": "interior",
+    "description": "A fortress whose lower halls the sea has taken; the garrison holds the upper floors.",
+    "sceneryVariants": [
+      "torchlight and dripping water",
+      "a feast hall gone silent",
+      "the bells ringing on their own"
+    ],
+    "chestSpots": [
+      "armory",
+      "lord's study",
+      "flooded chapel",
+      "gatehouse"
+    ],
+    "encounterSpots": [
+      "the great hall",
+      "the flooded stair",
+      "the barracks"
+    ],
+    "enemies": [
+      "crown-soldier",
+      "drowned-thrall"
+    ]
+  },
+  {
+    "id": "cathedral",
+    "name": "the Cathedral of Saint Orme",
+    "kind": "interior",
+    "description": "A drowned cathedral whose choir still sings at the hours, with no one in the stalls.",
+    "sceneryVariants": [
+      "candles lit by no one",
+      "stained glass lit from below",
+      "the nave knee-deep in seawater"
+    ],
+    "chestSpots": [
+      "reliquary",
+      "bell tower",
+      "vestry",
+      "ossuary"
+    ],
+    "encounterSpots": [
+      "the nave",
+      "the cloister",
+      "the crypt stair"
+    ],
+    "enemies": [
+      "cult-zealot",
+      "crown-soldier"
+    ]
+  },
+  {
+    "id": "sunken-crypts",
+    "name": "the Sunken Crypts",
+    "kind": "deep",
+    "description": "Catacombs beneath the coast that the sea has filled, lit by something under the water.",
+    "sceneryVariants": [
+      "the water glowing green",
+      "dry for one hour at low tide",
+      "bones arranged into words"
+    ],
+    "chestSpots": [
+      "founder's tomb",
+      "altar niche",
+      "collapsed gallery"
+    ],
+    "encounterSpots": [
+      "the drowned gallery",
+      "the ossuary pool",
+      "the last stair"
+    ],
+    "enemies": [
+      "drowned-thrall",
+      "abyssal-knight"
+    ]
+  },
+  {
+    "id": "breach",
+    "name": "the Breach",
+    "kind": "deep",
+    "description": "The place where the sea floor opened, now a stair of wet stone down into the dark.",
+    "sceneryVariants": [
+      "the sea held back like a wall",
+      "a storm overhead, calm below",
+      "whale-song echoing up the stair"
+    ],
+    "chestSpots": [
+      "drowned shrine",
+      "wreck on the stair",
+      "ward-stone base"
+    ],
+    "encounterSpots": [
+      "the upper stair",
+      "the drowned shrine",
+      "the lip of the breach"
+    ],
+    "enemies": [
+      "abyssal-knight",
+      "marsh-hag"
+    ]
+  }
 ]

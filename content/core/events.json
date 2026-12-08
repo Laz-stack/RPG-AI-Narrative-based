@@ -1,0 +1,746 @@
+[
+ {
+  "id": "pressure-rises",
+  "kind": "pressure",
+  "major": true,
+  "triggers": [
+   "days-passed",
+   "region-entered"
+  ],
+  "weight": 3,
+  "when": {
+   "any": [
+    {
+     "metric": "ticksSinceProgress",
+     "op": ">=",
+     "value": 2
+    },
+    {
+     "metric": "minutesSinceProgress",
+     "op": ">=",
+     "value": 7
+    }
+   ]
+  },
+  "effects": [
+   {
+    "kind": "pressure",
+    "delta": 2
+   }
+  ]
+ },
+ {
+  "id": "faction-moves-against",
+  "kind": "pressure",
+  "major": true,
+  "triggers": [
+   "days-passed",
+   "beat-complete"
+  ],
+  "weight": 2,
+  "when": {
+   "metric": "storyProgress",
+   "op": ">=",
+   "value": 0.2
+  },
+  "effects": [
+   {
+    "kind": "faction-stance",
+    "target": "random",
+    "delta": -1
+   },
+   {
+    "kind": "pressure",
+    "delta": 1
+   }
+  ]
+ },
+ {
+  "id": "antagonist-gains-ground",
+  "kind": "pressure",
+  "major": false,
+  "triggers": [
+   "days-passed",
+   "beat-complete"
+  ],
+  "weight": 2,
+  "when": {
+   "metric": "storyProgress",
+   "op": ">=",
+   "value": 0.3
+  },
+  "effects": [
+   {
+    "kind": "pressure",
+    "delta": 1
+   },
+   {
+    "kind": "faction-stance",
+    "target": "antagonist",
+    "delta": -1
+   }
+  ]
+ },
+ {
+  "id": "npc-endangered",
+  "kind": "pressure",
+  "major": true,
+  "triggers": [
+   "days-passed"
+  ],
+  "weight": 1.5,
+  "when": {
+   "all": [
+    {
+     "metric": "ticksSinceProgress",
+     "op": ">=",
+     "value": 3
+    },
+    {
+     "metric": "pressure",
+     "op": ">=",
+     "value": 5
+    }
+   ]
+  },
+  "effects": [
+   {
+    "kind": "npc-dies",
+    "target": "unprotected"
+   }
+  ]
+ },
+ {
+  "id": "curfew",
+  "kind": "pressure",
+  "major": false,
+  "triggers": [
+   "region-entered",
+   "days-passed"
+  ],
+  "weight": 1.5,
+  "when": {
+   "metric": "pressure",
+   "op": ">=",
+   "value": 3
+  },
+  "effects": [
+   {
+    "kind": "spawn-encounter",
+    "where": "random-open",
+    "size": [
+     1,
+     2
+    ],
+    "tierBonus": 0,
+    "immediate": false
+   },
+   {
+    "kind": "pressure",
+    "delta": 1
+   }
+  ]
+ },
+ {
+  "id": "doom-sermon",
+  "kind": "pressure",
+  "major": false,
+  "triggers": [
+   "days-passed",
+   "region-entered"
+  ],
+  "weight": 1,
+  "when": {
+   "metric": "pressure",
+   "op": "<=",
+   "value": 5
+  },
+  "effects": [
+   {
+    "kind": "pressure",
+    "delta": 1
+   }
+  ]
+ },
+ {
+  "id": "refugees-flee",
+  "kind": "pressure",
+  "major": false,
+  "triggers": [
+   "days-passed"
+  ],
+  "weight": 1,
+  "when": {
+   "metric": "pressure",
+   "op": ">=",
+   "value": 4
+  },
+  "effects": [
+   {
+    "kind": "faction-stance",
+    "target": "random",
+    "delta": -1
+   },
+   {
+    "kind": "pressure",
+    "delta": 1
+   }
+  ]
+ },
+ {
+  "id": "ally-arrives",
+  "kind": "relief",
+  "major": true,
+  "triggers": [
+   "fight-lost",
+   "days-passed",
+   "region-entered"
+  ],
+  "weight": 3,
+  "when": {
+   "any": [
+    {
+     "metric": "recentDefeats",
+     "op": ">=",
+     "value": 1
+    },
+    {
+     "metric": "partyHp",
+     "op": "<",
+     "value": 0.4
+    }
+   ]
+  },
+  "effects": [
+   {
+    "kind": "heal-party",
+    "fraction": 0.5
+   },
+   {
+    "kind": "npc-trust",
+    "target": "random-alive",
+    "delta": 1
+   }
+  ]
+ },
+ {
+  "id": "safe-route-opens",
+  "kind": "relief",
+  "major": true,
+  "triggers": [
+   "fight-lost",
+   "days-passed"
+  ],
+  "weight": 2.5,
+  "when": {
+   "any": [
+    {
+     "metric": "recentDefeats",
+     "op": ">=",
+     "value": 1
+    },
+    {
+     "metric": "ticksSinceProgress",
+     "op": ">=",
+     "value": 4
+    }
+   ]
+  },
+  "effects": [
+   {
+    "kind": "open-route",
+    "approach": "sneak"
+   }
+  ]
+ },
+ {
+  "id": "kind-stranger",
+  "kind": "relief",
+  "major": false,
+  "triggers": [
+   "fight-lost",
+   "region-entered",
+   "days-passed"
+  ],
+  "weight": 2,
+  "when": {
+   "metric": "partyHp",
+   "op": "<",
+   "value": 0.6
+  },
+  "effects": [
+   {
+    "kind": "heal-party",
+    "fraction": 0.35
+   }
+  ]
+ },
+ {
+  "id": "lull",
+  "kind": "relief",
+  "major": false,
+  "triggers": [
+   "fight-lost",
+   "days-passed"
+  ],
+  "weight": 2,
+  "when": {
+   "all": [
+    {
+     "metric": "pressure",
+     "op": ">=",
+     "value": 6
+    },
+    {
+     "metric": "recentDefeats",
+     "op": ">=",
+     "value": 1
+    }
+   ]
+  },
+  "effects": [
+   {
+    "kind": "pressure",
+    "delta": -2
+   }
+  ]
+ },
+ {
+  "id": "supply-cache",
+  "kind": "relief",
+  "major": false,
+  "triggers": [
+   "region-entered",
+   "fight-lost"
+  ],
+  "weight": 1.5,
+  "when": {
+   "metric": "partyHp",
+   "op": "<",
+   "value": 0.8
+  },
+  "effects": [
+   {
+    "kind": "restore-resource",
+    "fraction": 0.6
+   },
+   {
+    "kind": "heal-party",
+    "fraction": 0.2
+   }
+  ]
+ },
+ {
+  "id": "old-friend-letter",
+  "kind": "relief",
+  "major": false,
+  "triggers": [
+   "days-passed",
+   "beat-complete"
+  ],
+  "weight": 1.5,
+  "when": {
+   "metric": "cluesKnown",
+   "op": "<",
+   "value": 2
+  },
+  "effects": [
+   {
+    "kind": "reveal-clue"
+   },
+   {
+    "kind": "npc-trust",
+    "target": "random-alive",
+    "delta": 1
+   }
+  ]
+ },
+ {
+  "id": "ambush",
+  "kind": "combat",
+  "major": true,
+  "triggers": [
+   "region-entered",
+   "days-passed",
+   "beat-complete"
+  ],
+  "weight": 3,
+  "when": {
+   "metric": "fightDeficit",
+   "op": ">=",
+   "value": 1
+  },
+  "effects": [
+   {
+    "kind": "spawn-encounter",
+    "where": "current",
+    "size": [
+     1,
+     2
+    ],
+    "tierBonus": 0,
+    "immediate": true
+   }
+  ]
+ },
+ {
+  "id": "the-drowned-walk",
+  "kind": "combat",
+  "major": false,
+  "triggers": [
+   "region-entered",
+   "days-passed"
+  ],
+  "weight": 2,
+  "when": {
+   "metric": "fightDeficit",
+   "op": ">=",
+   "value": 0.3
+  },
+  "effects": [
+   {
+    "kind": "spawn-encounter",
+    "where": "random-open",
+    "size": [
+     1,
+     3
+    ],
+    "tierBonus": 0,
+    "immediate": false
+   }
+  ]
+ },
+ {
+  "id": "hunters-sent",
+  "kind": "combat",
+  "major": true,
+  "triggers": [
+   "beat-complete",
+   "days-passed"
+  ],
+  "weight": 2,
+  "when": {
+   "all": [
+    {
+     "metric": "fightDeficit",
+     "op": ">=",
+     "value": 0.75
+    },
+    {
+     "metric": "storyProgress",
+     "op": ">=",
+     "value": 0.5
+    }
+   ]
+  },
+  "effects": [
+   {
+    "kind": "spawn-encounter",
+    "where": "current",
+    "size": [
+     2,
+     3
+    ],
+    "tierBonus": 1,
+    "immediate": true
+   },
+   {
+    "kind": "faction-stance",
+    "target": "antagonist",
+    "delta": -1
+   }
+  ]
+ },
+ {
+  "id": "duel-challenge",
+  "kind": "combat",
+  "major": false,
+  "triggers": [
+   "region-entered",
+   "beat-complete"
+  ],
+  "weight": 1.5,
+  "when": {
+   "all": [
+    {
+     "metric": "fightDeficit",
+     "op": ">=",
+     "value": 0.75
+    },
+    {
+     "metric": "approach.fight",
+     "op": ">=",
+     "value": 1
+    }
+   ]
+  },
+  "effects": [
+   {
+    "kind": "spawn-encounter",
+    "where": "current",
+    "size": [
+     1,
+     1
+    ],
+    "tierBonus": 1,
+    "immediate": true
+   }
+  ]
+ },
+ {
+  "id": "rumor-of-truth",
+  "kind": "story",
+  "major": false,
+  "triggers": [
+   "beat-complete",
+   "region-entered"
+  ],
+  "weight": 2,
+  "when": {
+   "metric": "cluesKnown",
+   "op": "<",
+   "value": 4
+  },
+  "effects": [
+   {
+    "kind": "reveal-clue"
+   }
+  ]
+ },
+ {
+  "id": "npc-letter",
+  "kind": "story",
+  "major": false,
+  "triggers": [
+   "days-passed",
+   "beat-complete"
+  ],
+  "weight": 1.5,
+  "when": {
+   "metric": "alliesCount",
+   "op": ">=",
+   "value": 1
+  },
+  "effects": [
+   {
+    "kind": "npc-trust",
+    "target": "random-ally",
+    "delta": 1
+   }
+  ]
+ },
+ {
+  "id": "faction-overture",
+  "kind": "story",
+  "major": false,
+  "triggers": [
+   "beat-complete",
+   "region-entered"
+  ],
+  "weight": 1.5,
+  "when": {
+   "metric": "friendlyFactions",
+   "op": "<",
+   "value": 2
+  },
+  "effects": [
+   {
+    "kind": "faction-stance",
+    "target": "friendliest",
+    "delta": 1
+   }
+  ]
+ },
+ {
+  "id": "faction-rivalry",
+  "kind": "story",
+  "major": false,
+  "triggers": [
+   "days-passed",
+   "beat-complete"
+  ],
+  "weight": 1,
+  "when": {
+   "metric": "storyProgress",
+   "op": ">=",
+   "value": 0.25
+  },
+  "effects": [
+   {
+    "kind": "faction-stance",
+    "target": "random",
+    "delta": 1
+   },
+   {
+    "kind": "faction-stance",
+    "target": "most-hostile",
+    "delta": -1
+   }
+  ]
+ },
+ {
+  "id": "omen",
+  "kind": "story",
+  "major": false,
+  "triggers": [
+   "region-entered"
+  ],
+  "weight": 2,
+  "when": {
+   "metric": "regionDepth",
+   "op": ">=",
+   "value": 2
+  },
+  "effects": [
+   {
+    "kind": "pressure",
+    "delta": 1
+   },
+   {
+    "kind": "set-flag",
+    "flag": "omen-seen"
+   }
+  ]
+ },
+ {
+  "id": "witness-comes-forward",
+  "kind": "story",
+  "major": false,
+  "triggers": [
+   "beat-complete",
+   "days-passed"
+  ],
+  "weight": 1.5,
+  "when": {
+   "all": [
+    {
+     "metric": "cluesKnown",
+     "op": "<",
+     "value": 3
+    },
+    {
+     "metric": "storyProgress",
+     "op": ">=",
+     "value": 0.5
+    }
+   ]
+  },
+  "effects": [
+   {
+    "kind": "reveal-clue"
+   }
+  ]
+ },
+ {
+  "id": "npc-on-the-move",
+  "kind": "story",
+  "major": false,
+  "triggers": [
+   "days-passed"
+  ],
+  "weight": 1,
+  "when": {
+   "metric": "day",
+   "op": ">=",
+   "value": 2
+  },
+  "effects": [
+   {
+    "kind": "npc-moves",
+    "target": "random-alive"
+   }
+  ]
+ },
+ {
+  "id": "mourning",
+  "kind": "story",
+  "major": false,
+  "triggers": [
+   "npc-died"
+  ],
+  "weight": 3,
+  "when": {
+   "metric": "deaths",
+   "op": ">=",
+   "value": 1
+  },
+  "effects": [
+   {
+    "kind": "npc-trust",
+    "target": "random-alive",
+    "delta": 1
+   },
+   {
+    "kind": "pressure",
+    "delta": 1
+   }
+  ]
+ },
+ {
+  "id": "betrayal",
+  "kind": "story",
+  "major": true,
+  "mandatory": true,
+  "once": true,
+  "triggers": [
+   "beat-complete",
+   "days-passed",
+   "region-entered"
+  ],
+  "weight": 10,
+  "when": {
+   "all": [
+    {
+     "metric": "storyProgress",
+     "op": ">=",
+     "value": 0.6
+    },
+    {
+     "metric": "twistAvailable",
+     "op": "==",
+     "value": 1
+    }
+   ]
+  },
+  "effects": [
+   {
+    "kind": "betrayal"
+   }
+  ]
+ },
+ {
+  "id": "threat-breaks",
+  "kind": "pressure",
+  "major": true,
+  "mandatory": true,
+  "once": true,
+  "triggers": [
+   "days-passed",
+   "beat-complete",
+   "region-entered",
+   "fight-lost"
+  ],
+  "weight": 10,
+  "when": {
+   "metric": "pressure",
+   "op": ">=",
+   "value": 10
+  },
+  "effects": [
+   {
+    "kind": "set-flag",
+    "flag": "threat-broke"
+   },
+   {
+    "kind": "spawn-encounter",
+    "where": "random-open",
+    "size": [
+     2,
+     3
+    ],
+    "tierBonus": 1,
+    "immediate": false
+   }
+  ]
+ }
+]
