@@ -7,7 +7,7 @@
  * `pendingFight`, and the caller resolves it (combat engine, or a test stub)
  * with a `resolve-fight` action.
  */
-import { levelFromBeats, scaledClassStats } from '../combat/stats.js';
+import { enemyCountFor, levelFromBeats, scaledClassStats } from '../combat/stats.js';
 import type { GenrePack } from '../content/loader.js';
 import type { Approach } from '../content/schema.js';
 import type { EventLibrary } from '../director/events.js';
@@ -72,7 +72,7 @@ export const ACTION_MINUTES = {
   chest: 0.5,
   encounterAvoid: 0.75,
   recruit: 0.5,
-  rest: 3,
+  rest: 2,
 } as const;
 
 export function runtimeRng(state: WorldState, label: string): Rng {
@@ -322,8 +322,9 @@ function attemptRoute(ctx: EngineContext, state: WorldState, routeId: string, ti
     if (route.finale === 'fight') {
       const antagonist = ctx.seed.npcs.find((n) => n.isAntagonist)!;
       state.pendingFight = makeFight(ctx, state, { kind: 'finale', routeId }, region.id, {
-        size: 1,
-        tierBonus: 1,
+        // The Antagonist brings one guard per Companion.
+        size: state.party.length - 1,
+        tierBonus: 0,
         decisive: true,
         bossNpcIds: [antagonist.id],
         bossClassIds: [ctx.seed.antagonist.classId],
@@ -331,7 +332,7 @@ function attemptRoute(ctx: EngineContext, state: WorldState, routeId: string, ti
       addJournal(state, 'fight', `You face ${antagonist.name}, ${ctx.seed.antagonist.title}, at last.`);
     } else {
       state.pendingFight = makeFight(ctx, state, { kind: 'route', routeId }, region.id, {
-        size: runtimeRng(state, 'route-size').int(2, 3),
+        size: enemyCountFor(state.party.length, runtimeRng(state, 'route-size').int(0, 1)),
         tierBonus: 0,
       });
       addJournal(state, 'fight', route.text);
@@ -344,7 +345,7 @@ function attemptRoute(ctx: EngineContext, state: WorldState, routeId: string, ti
     const chance = 0.12 + 0.03 * state.pressure;
     if (runtimeRng(state, 'complication').chance(chance)) {
       state.pendingFight = makeFight(ctx, state, { kind: 'complication', routeId }, region.id, {
-        size: runtimeRng(state, 'complication-size').int(1, 2),
+        size: enemyCountFor(state.party.length, runtimeRng(state, 'complication-size').int(-1, 0)),
         tierBonus: 0,
       });
       addJournal(state, 'fight', `You are spotted while trying to ${lowerFirst(route.text)}.`);

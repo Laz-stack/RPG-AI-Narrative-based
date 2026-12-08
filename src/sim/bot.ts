@@ -65,6 +65,20 @@ export function makeBot(style: BotStyle, seedLabel = 'bot'): Bot {
       const recruit = usable.find((o) => o.tags.includes('recruit'));
       if (recruit) return recruit;
 
+      // Rest when badly hurt, and before the last battle.
+      const hp = state.party.reduce((a, m) => a + m.hp, 0) / state.party.reduce((a, m) => a + m.maxHp, 0);
+      const restOption = usable.find((o) => o.tags.includes('rest'));
+      const atFinale = usable.some((o) => o.tags.includes('finale') && o.tags.includes('fight'));
+      if (restOption && (hp < 0.45 || (atFinale && hp < 0.9))) return restOption;
+
+      // Win over a would-be Companion when they're right here.
+      const companionFavor = usable.find((o) => {
+        if (!o.tags.includes('favor') || o.action.type !== 'route') return false;
+        const npc = ctx.seed.npcs.find((n) => n.id === (o.action as { routeId: string }).routeId.replace(/^favor-/, ''));
+        return !!npc?.classId && state.party.length < 3;
+      });
+      if (companionFavor) return companionFavor;
+
       const beat = currentBeat(ctx.seed, state);
       const story = usable.filter((o) => o.tags.includes('route') && o.tags.includes('beat'));
       if (beat?.final) {

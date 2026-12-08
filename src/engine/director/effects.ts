@@ -3,6 +3,7 @@
  * flavor line to the journal. Every effect is one the game already knows how
  * to play; targets are chosen here by code, never by the Director.
  */
+import { enemyCountFor } from '../combat/stats.js';
 import type { Route } from '../runSeed.js';
 import { currentBeat, makeFight, runtimeRng } from '../world/actions.js';
 import { effectiveSeed, finalReachableNow } from '../world/progress.js';
@@ -82,7 +83,9 @@ export function applyEffects(input: DirectorInput, event: EventDef): StoryTick[]
             ? seed.regions.find((r) => r.id === state.location)!
             : rng.pick(effect.immediate ? open : freeRegions);
         names.region = region.name;
-        const size = rng.int(effect.size[0], Math.max(effect.size[0], effect.size[1]));
+        // Ambushes scale with the party; placed Encounters use the Event's size.
+        const rolled = rng.int(effect.size[0], Math.max(effect.size[0], effect.size[1]));
+        const size = effect.immediate ? Math.min(rolled, enemyCountFor(state.party.length, 0)) : rolled;
         if (effect.immediate) {
           if (!state.pendingFight) {
             state.pendingFight = makeFight(ctx, state, { kind: 'event', eventId: event.id }, region.id, {
@@ -190,7 +193,8 @@ export function applyEffects(input: DirectorInput, event: EventDef): StoryTick[]
           if (npc.trueForm) s.revealed = true;
           const bossClass = npc.trueForm?.classId ?? npc.classId ?? seed.antagonist.classId;
           state.pendingFight = makeFight(ctx, state, { kind: 'betrayal', npcId }, state.location, {
-            size: 1,
+            // The betrayer brings help, one per remaining Companion.
+            size: state.party.length - 1,
             tierBonus: 0,
             bossNpcIds: [npcId],
             bossClassIds: [bossClass],

@@ -21,3 +21,11 @@ Things the spec did not settle. For each I picked the safest option and kept goi
 12. **Three lost Fights** end the Run with a bad Ending ("worn down"); losing the final battle also does ("fallen at the end"). Other losses are Setbacks: pressure +1, a Companion's trust -1, and you fall back one Region.
 13. **Betrayal timing.** The twist fires once the player is about 60% through the ordinary Beats. A "none" twist (the mentor caused it) only reveals the fact and costs some trust; "leave" removes the NPC and raises pressure; "fight" starts a Fight against their Class or True form.
 14. **Rest** fully heals the party but costs a day and +1 pressure, so it's a real choice.
+
+## M4
+
+15. **Levels.** No experience points: the party gains a level for each completed Beat (more HP and attack). Companions who join late join at the current level.
+16. **Enemy count follows the party.** Story and ambush Fights bring about one enemy per party member, so a lone hero is not swamped early. Placed Encounters keep their seeded size.
+17. **Bosses.** The Antagonist (finale) and a betrayer bring one guard per Companion. Boss health also scales with party size, so a lone hero can still win (about 1 in 3 at average timing skill, against about 2 in 3 with a full party).
+18. **Timing skill matters a lot.** With simulated dodging and parrying, the final battle is won about 45% of the time at poor timing, 67% at average and 93% at good timing. The assist option adds 0.3 to timing skill. Tell me if bosses should be easier.
+19. **HP carries between Fights.** After a won Fight, anyone knocked out gets back up at 25% HP. Rest restores everything (2 minutes, 1 day, +1 pressure).
