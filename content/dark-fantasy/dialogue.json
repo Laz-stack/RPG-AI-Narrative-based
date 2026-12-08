@@ -1,0 +1,71 @@
+{
+  "choices": {
+    "ask-rumor": "Ask what they have heard about {threat}.",
+    "ask-secret": "Ask what they are hiding.",
+    "ask-about": "Ask whether they know: \"{fact}\"",
+    "persuade": "Appeal to what they want: {want}.",
+    "reassure": "Promise to keep them safe from {fear}.",
+    "threaten": "Make it clear what happens if they lie to you."
+  },
+  "lines": {
+    "reveal": [
+      "{name} glances at the door before answering. \"{fact}. You did not hear it from me.\"",
+      "\"Fine.\" {name} lowers their voice. \"{fact}. That is all I know.\"",
+      "{name} is quiet a long moment. \"{fact}. Make of it what you like.\""
+    ],
+    "reveal-secret": [
+      "{name} cannot meet your eyes. \"You want the truth? {fact}. Now you know.\"",
+      "\"I have told no one this.\" {name} sits down heavily. \"{fact}.\""
+    ],
+    "refuse": [
+      "{name} shakes their head. \"I don't know you well enough for that.\"",
+      "\"Ask someone else,\" {name} says, and turns back to their work.",
+      "{name} smiles without warmth. \"Earn it first.\""
+    ],
+    "nothing-new": [
+      "{name} spreads their hands. \"I've told you everything I know.\"",
+      "\"You already know what I know,\" {name} says."
+    ],
+    "confirm": [
+      "{name} nods slowly. \"So you've heard that too. It's true.\"",
+      "\"Yes,\" {name} says. \"And I wish you hadn't found out.\""
+    ],
+    "unknown": [
+      "{name} frowns. \"That's news to me. Where did you hear it?\"",
+      "\"I wouldn't know about that,\" {name} says, and seems to mean it."
+    ],
+    "persuaded": [
+      "Something in {name}'s face eases. \"Maybe you're right. Maybe we want the same thing.\"",
+      "\"All right,\" {name} says. \"I'll think better of you, for now.\""
+    ],
+    "unmoved": [
+      "{name} hears you out and is not moved. \"Words are cheap on this coast.\"",
+      "\"You don't know what I want,\" {name} says flatly."
+    ],
+    "reassured": [
+      "{name} lets out a breath they seem to have held for days. \"I'll hold you to that.\"",
+      "\"You mean it?\" {name} searches your face. \"Then thank you.\""
+    ],
+    "threatened": [
+      "{name} goes pale and steps back. \"There's no need for that.\"",
+      "{name}'s jaw tightens. \"I'll remember this.\""
+    ],
+    "threat-reveal": [
+      "{name} backs against the wall. \"All right! {fact}. Now leave me be.\""
+    ],
+    "already": [
+      "\"We've been over this today,\" {name} says.",
+      "{name} sighs. \"Not again. Come back tomorrow.\""
+    ]
+  },
+  "memories": {
+    "reveal": "told you something they knew",
+    "reveal-secret": "told you their secret",
+    "refuse": "refused to answer you",
+    "persuaded": "was won over by your words",
+    "unmoved": "was not moved by your words",
+    "reassured": "took comfort in your promise",
+    "threatened": "was threatened by you",
+    "threat-reveal": "gave up what they knew under threat"
+  }
+}

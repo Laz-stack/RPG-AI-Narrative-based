@@ -35,3 +35,10 @@ Things the spec did not settle. For each I picked the safest option and kept goi
 20. **Ending set.** Six good Endings: The Tide Turned (clean: no deaths, pressure stayed under 8, 2+ allies), The Quiet Pact (finale won without the battle, or mostly words, or a bargain objective), The Drowned Crown (claim objective, or a combat-heavy run that beat the Antagonist), The Last Ships (escape objective, or pressure reached 8, or the threat broke), The Price Paid (3+ clues known), and Salt in the Wound (always available). Bad: Fallen at the End, Worn Down. At most 3 are offered, best first; there are always at least 2 to choose from.
 21. **Battle finales.** When the seed's finale type is "battle" and you won it in battle, the top Ending is chosen for you. A "battle then choice" finale still lets you choose after winning.
 22. **Fighter bots lose the final battle about 1 in 4 times** (Fallen at the End), the other styles rarely do because they reach the finale another way. That matches note 18; tell me if the last battle should be easier.
+
+## M6
+
+23. **Dialogue is not an action bots take.** Talking is a separate step (`talk()`), because the AI reply is async. Bots don't talk yet, so simulated Runs learn clues only from Routes and Events. The console loop (M8) will offer it.
+24. **Who says what.** Rumors need trust 1 or fear 2; an NPC's own secret needs trust 4 or fear 4. The Truth and the twist are never told in dialogue; the story reveals them. At trust 2+, an appeal or a promise lets the AI volunteer one more fact if it fits.
+25. **Each question once a day** per NPC; a promise to reassure works once per NPC ever; the AI may nudge trust by 1 at most once per NPC per day. Threats raise fear and lower trust, and frightened NPCs talk.
+26. **The leak filter is a second line of defense.** It always catches the Truth and the twist when repeated, and most clues, but only about half of NPC secrets, because many are short phrases ("they are not who they say they are") with no rare words. The first line is that the prompt never contains facts the NPC may not say. If you write new secrets, give them a distinctive noun.
