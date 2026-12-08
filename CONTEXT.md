@@ -65,7 +65,7 @@ What the Final Beat asks of the player (seal, destroy, bargain with, claim or es
 _Avoid_: Goal, win condition
 
 **Finale type**:
-How the Final Beat is played: a battle, a choice scene, or a battle followed by a choice.
+How the Final Beat is played: a battle, a choice scene, or a battle followed by a choice. A battle finale can be turned into a choice scene by preparation.
 _Avoid_: Boss type, ending type
 
 **Twist**:
@@ -141,7 +141,7 @@ _Avoid_: Ally, follower, sidekick
 ### Combat
 
 **Class**:
-A character's combat role from the Genre pack (for example knight or mage). Independent of Archetype slot. No two party members share a Class.
+A character's combat role from the Genre pack (for example knight or mage). Independent of Archetype slot. No two party members share a Class, and a Key NPC with a True form shows a different Class once revealed.
 _Avoid_: Job, role, build
 
 **Fight**:
@@ -155,6 +155,14 @@ _Avoid_: Move set, animation
 **Defense result**:
 How an enemy attack resolved against the player: hit, dodged or parried.
 _Avoid_: Block result, outcome
+
+**Betrayal**:
+A Key NPC or Companion acting against the player, either in a Fight or by aiding the Antagonist unseen.
+_Avoid_: Defection, backstab
+
+**True form**:
+The hidden identity and Class a Key NPC reveals at a Betrayal (for example a priest who is really a demon).
+_Avoid_: Disguise, secret identity, transformation
 
 **Setback**:
 The cost of losing an ordinary Fight (a lost item or trust, and the Pressure clock advancing). The Run continues.

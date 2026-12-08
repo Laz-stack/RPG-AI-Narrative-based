@@ -14,6 +14,7 @@ Primary devices: Android phone and Android tablet, landscape, touch controls.
 - The seed is a **recipe**: it picks from hand-authored tables, so the same seed gives the same structure. The AI's flavor text is cached per seed.
 - The Final Beat is shown at the start. The Truth and Antagonist are hidden.
 - The finale is a battle, a hard-choice scene, or a battle followed by a choice.
+- A battle finale also has a no-combat route that needs preparation (for example an ally's trust or a key item). If the player has prepared, the finale becomes a choice scene and skips the fight. If not, the battle is unavoidable.
 - About 6 endings. The playthrough narrows which are available, and the last-scene choice picks among them.
 - A defeat in an ordinary fight is a setback (lose an item or trust, and the pressure clock advances). Losing the final fight, or repeated defeats, leads to a bad ending.
 - One autosave per story tick. One save slot per run and no manual reloading, so choices stay permanent.
@@ -41,7 +42,8 @@ Primary devices: Android phone and Android tablet, landscape, touch controls.
 - Classes come from the seed (a per-genre list of about 4 or 5, no duplicates in a party). Companions have different skills from the player.
 - Each character has HP, one ability resource and 4 skills. Each genre has 3 or 4 enemy types.
 - Fights run 1 to 3 minutes.
-- Every beat is solvable without combat, but some story fights are required.
+- Every Beat except the Final Beat is solvable without combat, and a battle Final Beat has the prepared no-combat route above. Some other story fights are required.
+- A Companion can betray the player, either by leaving to aid the Antagonist unseen or by turning on the player in a Fight. A betrayer may reveal a hidden true form with a different Class (for example a priest who is really a demon).
 - The Live Director aims for 8 to 10 fights per run by adding encounters when too few have happened.
 
 ## Story engine
@@ -52,7 +54,7 @@ Primary devices: Android phone and Android tablet, landscape, touch controls.
 - **NPCs:** a data record (want, fear, secret, trust and fear scores, known facts, memory, agenda). An NPC cannot reveal a fact outside its list. Dialogue may propose changes and code approves or rejects them.
 - **Dialogue:** pre-written choice templates with live AI replies for key NPCs. Minor NPCs use templated lines. Failed or slow calls fall back to pre-written text.
 - **State:** one state file is the single source of truth. The AI proposes and code decides.
-- **Invariants:** at least one route to the Final Beat always exists, and the AI only chooses from the event library and never invents mechanics.
+- **Invariants:** at least one route to the Final Beat always exists, even if any single Key NPC dies or betrays. The AI only chooses from the event library and never invents mechanics.
 
 ## Tech
 
