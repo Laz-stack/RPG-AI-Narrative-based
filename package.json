@@ -1,0 +1,29 @@
+{
+  "name": "seeded-narrative-rpg",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Console prototype of the seeded narrative RPG story engine (Step 1).",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "seed": "tsx src/cli/show-seed.ts",
+    "check-seeds": "tsx tools/check-seeds.ts",
+    "play": "tsx src/cli/play.ts",
+    "sim": "tsx tools/simulate-runs.ts",
+    "combat-bot": "tsx tools/combat-bot.ts",
+    "harness": "tsx tools/model-harness.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
