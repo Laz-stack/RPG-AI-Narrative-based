@@ -1,0 +1,894 @@
+{
+  "version": 1,
+  "seedCode": "DF-FA11-BACK",
+  "genre": "dark-fantasy",
+  "attempt": 0,
+  "fallback": false,
+  "finale": {
+    "objective": "seal",
+    "title": "Seal the Tide",
+    "brief": "Find what wakes the Hollow Tide and seal it below the sea before the coast is lost.",
+    "type": "battle-then-choice"
+  },
+  "truth": {
+    "templateId": "hungry-dead",
+    "name": "The hungry dead",
+    "revealFactId": "fact-1",
+    "clueFactIds": [
+      "fact-2",
+      "fact-3",
+      "fact-4",
+      "fact-5"
+    ]
+  },
+  "antagonist": {
+    "templateId": "tide-priest",
+    "npcId": "npc-1",
+    "title": "the High Tidepriest",
+    "motive": "wants the Tide to finish, believing the drowned world is holier than this one",
+    "classId": "drowned-hierophant"
+  },
+  "twist": {
+    "templateId": "rival-is-drowned",
+    "npcId": "npc-2",
+    "factId": "fact-17",
+    "betrayal": "fight"
+  },
+  "playerClassId": "cutpurse",
+  "facts": [
+    {
+      "id": "fact-1",
+      "kind": "truth",
+      "text": "The Tide is the coast's drowned dead, unburied and unmourned, walking home all at once."
+    },
+    {
+      "id": "fact-2",
+      "kind": "clue",
+      "text": "Graves by the shore are empty and the earth is wet"
+    },
+    {
+      "id": "fact-3",
+      "kind": "clue",
+      "text": "The drowned are never given rites in this kingdom"
+    },
+    {
+      "id": "fact-4",
+      "kind": "clue",
+      "text": "The Tide always reaches the old burial grounds first"
+    },
+    {
+      "id": "fact-5",
+      "kind": "clue",
+      "text": "Mourning songs were banned three kings ago"
+    },
+    {
+      "id": "fact-6",
+      "kind": "faction-secret",
+      "text": "the Crown of Saltmere: royal soldiers have been drowning debtors"
+    },
+    {
+      "id": "fact-7",
+      "kind": "faction-secret",
+      "text": "the Harbor Guild: they sold the ward-stones for their stone"
+    },
+    {
+      "id": "fact-8",
+      "kind": "faction-secret",
+      "text": "the Order of Lamplighters: they let a village drown to save a ward"
+    },
+    {
+      "id": "fact-9",
+      "kind": "npc-secret",
+      "text": "secretly the High Tidepriest"
+    },
+    {
+      "id": "fact-10",
+      "kind": "npc-secret",
+      "text": "they owe their life to the cult"
+    },
+    {
+      "id": "fact-11",
+      "kind": "npc-secret",
+      "text": "they stole from the chapel's reliquary"
+    },
+    {
+      "id": "fact-12",
+      "kind": "npc-secret",
+      "text": "they hear the singing and have started to answer"
+    },
+    {
+      "id": "fact-13",
+      "kind": "npc-secret",
+      "text": "they drowned a man and let the Tide take the blame"
+    },
+    {
+      "id": "fact-14",
+      "kind": "npc-secret",
+      "text": "they are not who they say they are"
+    },
+    {
+      "id": "fact-15",
+      "kind": "npc-secret",
+      "text": "they carry a letter they were paid never to deliver"
+    },
+    {
+      "id": "fact-16",
+      "kind": "npc-secret",
+      "text": "they sold the location of a ward-stone"
+    },
+    {
+      "id": "fact-17",
+      "kind": "twist",
+      "text": "Wren Drownwell drowned in the first rise and came back; they have been the Tide's eyes all along."
+    }
+  ],
+  "factions": [
+    {
+      "id": "faction-1",
+      "templateId": "crown",
+      "name": "the Crown of Saltmere",
+      "want": "the Regent's rule made permanent",
+      "fear": "a peasant uprising",
+      "secretFactId": "fact-6"
+    },
+    {
+      "id": "faction-2",
+      "templateId": "harbor-guild",
+      "name": "the Harbor Guild",
+      "want": "a monopoly on salvage from flooded streets",
+      "fear": "a royal audit",
+      "secretFactId": "fact-7"
+    },
+    {
+      "id": "faction-3",
+      "templateId": "lamplighters",
+      "name": "the Order of Lamplighters",
+      "want": "the church to answer for its silence",
+      "fear": "the last lamp going out",
+      "secretFactId": "fact-8"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "npc-1",
+      "name": "Perrin Harker",
+      "archetype": null,
+      "isAntagonist": true,
+      "occupation": "a beloved priest who leads the prayers against the Tide",
+      "factionId": null,
+      "homeRegionId": "region-1",
+      "want": "to keep one promise they made",
+      "fear": "being found out",
+      "secretFactId": "fact-9",
+      "knownFactIds": [
+        "fact-9",
+        "fact-1",
+        "fact-2",
+        "fact-3",
+        "fact-4",
+        "fact-5",
+        "fact-17"
+      ],
+      "classId": null,
+      "favor": null,
+      "trueForm": null
+    },
+    {
+      "id": "npc-2",
+      "name": "Wren Drownwell",
+      "archetype": "rival",
+      "isAntagonist": false,
+      "occupation": "lamplighter captain",
+      "factionId": "faction-3",
+      "homeRegionId": "region-1",
+      "want": "money, enough to leave",
+      "fear": "their own temper",
+      "secretFactId": "fact-10",
+      "knownFactIds": [
+        "fact-10",
+        "fact-8",
+        "fact-5",
+        "fact-17"
+      ],
+      "classId": "witch",
+      "favor": {
+        "id": "favor-npc-2",
+        "approach": "talk",
+        "text": "Stand with Wren Drownwell when the guild comes to collect",
+        "regionId": "region-1",
+        "requires": [
+          {
+            "kind": "npc",
+            "id": "npc-2"
+          }
+        ]
+      },
+      "trueForm": {
+        "title": "Drowned Revenant",
+        "classId": "drowned-revenant"
+      }
+    },
+    {
+      "id": "npc-3",
+      "name": "Tobin Wrackmoor",
+      "archetype": "witness",
+      "isAntagonist": false,
+      "occupation": "launderer",
+      "factionId": "faction-3",
+      "homeRegionId": "region-2",
+      "want": "to get their family out before the next rise",
+      "fear": "the singing at night",
+      "secretFactId": "fact-11",
+      "knownFactIds": [
+        "fact-11",
+        "fact-8",
+        "fact-2",
+        "fact-3"
+      ],
+      "classId": null,
+      "favor": {
+        "id": "favor-npc-3",
+        "approach": "read",
+        "text": "Decode the letter Tobin Wrackmoor has been carrying for a year",
+        "regionId": "region-2",
+        "requires": [
+          {
+            "kind": "npc",
+            "id": "npc-3"
+          }
+        ]
+      },
+      "trueForm": null
+    },
+    {
+      "id": "npc-4",
+      "name": "Ulla Corran",
+      "archetype": "mentor",
+      "isAntagonist": false,
+      "occupation": "chapel scholar",
+      "factionId": "faction-3",
+      "homeRegionId": "region-1",
+      "want": "money, enough to leave",
+      "fear": "dying unburied",
+      "secretFactId": "fact-12",
+      "knownFactIds": [
+        "fact-12",
+        "fact-8",
+        "fact-3",
+        "fact-1",
+        "fact-5"
+      ],
+      "classId": "knight",
+      "favor": {
+        "id": "favor-npc-4",
+        "approach": "steal",
+        "text": "Take Ulla Corran's debt-marker from the moneylender's box",
+        "regionId": "region-1",
+        "requires": [
+          {
+            "kind": "npc",
+            "id": "npc-4"
+          }
+        ]
+      },
+      "trueForm": null
+    },
+    {
+      "id": "npc-5",
+      "name": "Brother Cael",
+      "archetype": "traitor",
+      "isAntagonist": false,
+      "occupation": "wandering healer",
+      "factionId": "faction-2",
+      "homeRegionId": "region-1",
+      "want": "to prove the old stories right",
+      "fear": "being left behind",
+      "secretFactId": "fact-13",
+      "knownFactIds": [
+        "fact-13",
+        "fact-7"
+      ],
+      "classId": "harpooner",
+      "favor": {
+        "id": "favor-npc-5",
+        "approach": "steal",
+        "text": "Steal back the heirloom Brother Cael pawned",
+        "regionId": "region-1",
+        "requires": [
+          {
+            "kind": "npc",
+            "id": "npc-5"
+          }
+        ]
+      },
+      "trueForm": null
+    },
+    {
+      "id": "npc-6",
+      "name": "Nils Mournsea",
+      "archetype": "innocent",
+      "isAntagonist": false,
+      "occupation": "orphan",
+      "factionId": "faction-1",
+      "homeRegionId": "region-2",
+      "want": "to see their faction win",
+      "fear": "the church",
+      "secretFactId": "fact-14",
+      "knownFactIds": [
+        "fact-14",
+        "fact-6",
+        "fact-3"
+      ],
+      "classId": null,
+      "favor": {
+        "id": "favor-npc-6",
+        "approach": "sneak",
+        "text": "Get Nils Mournsea's family past the crown's checkpoint at night",
+        "regionId": "region-2",
+        "requires": [
+          {
+            "kind": "npc",
+            "id": "npc-6"
+          }
+        ]
+      },
+      "trueForm": null
+    },
+    {
+      "id": "npc-7",
+      "name": "Quill Blackwater",
+      "archetype": "guardian",
+      "isAntagonist": false,
+      "occupation": "gatekeeper",
+      "factionId": "faction-3",
+      "homeRegionId": "region-1",
+      "want": "to find a brother lost to the Tide",
+      "fear": "being left behind",
+      "secretFactId": "fact-15",
+      "knownFactIds": [
+        "fact-15",
+        "fact-8"
+      ],
+      "classId": "priest",
+      "favor": {
+        "id": "favor-npc-7",
+        "approach": "read",
+        "text": "Find the grave of Quill Blackwater's lost brother in the parish rolls",
+        "regionId": "region-1",
+        "requires": [
+          {
+            "kind": "npc",
+            "id": "npc-7"
+          }
+        ]
+      },
+      "trueForm": null
+    },
+    {
+      "id": "npc-8",
+      "name": "Aldric Edevane",
+      "archetype": "zealot",
+      "isAntagonist": false,
+      "occupation": "crown loyalist",
+      "factionId": null,
+      "homeRegionId": "region-1",
+      "want": "to get their family out before the next rise",
+      "fear": "the church",
+      "secretFactId": "fact-16",
+      "knownFactIds": [
+        "fact-16",
+        "fact-4",
+        "fact-2"
+      ],
+      "classId": null,
+      "favor": {
+        "id": "favor-npc-8",
+        "approach": "talk",
+        "text": "Talk Aldric Edevane's sister out of joining the Choir",
+        "regionId": "region-1",
+        "requires": [
+          {
+            "kind": "npc",
+            "id": "npc-8"
+          }
+        ]
+      },
+      "trueForm": null
+    }
+  ],
+  "regions": [
+    {
+      "id": "region-1",
+      "templateId": "saltmere-village",
+      "name": "Saltmere",
+      "kind": "hub",
+      "description": "A fishing village on stilts, half its lower streets already under water.",
+      "depth": 0,
+      "parentId": null,
+      "scenery": "boats hauled up on the green after the last rise",
+      "lockId": null
+    },
+    {
+      "id": "region-2",
+      "templateId": "flooded-keep",
+      "name": "Blackwater Keep",
+      "kind": "interior",
+      "description": "A fortress whose lower halls the sea has taken; the garrison holds the upper floors.",
+      "depth": 1,
+      "parentId": "region-1",
+      "scenery": "the bells ringing on their own",
+      "lockId": "lock-1"
+    },
+    {
+      "id": "region-3",
+      "templateId": "breach",
+      "name": "the Breach",
+      "kind": "deep",
+      "description": "The place where the sea floor opened, now a stair of wet stone down into the dark.",
+      "depth": 2,
+      "parentId": "region-2",
+      "scenery": "the sea held back like a wall",
+      "lockId": "lock-2"
+    }
+  ],
+  "locks": [
+    {
+      "id": "lock-1",
+      "templateId": "guarded-bridge",
+      "name": "a guarded bridge",
+      "regionId": "region-2",
+      "routes": [
+        {
+          "id": "lock-1-route-1",
+          "approach": "talk",
+          "text": "Talk your way across with Quill Blackwater's pass",
+          "regionId": "region-1",
+          "requires": [
+            {
+              "kind": "npc",
+              "id": "npc-7"
+            },
+            {
+              "kind": "ally",
+              "id": "npc-7"
+            }
+          ]
+        },
+        {
+          "id": "lock-1-route-2",
+          "approach": "steal",
+          "text": "Forge a writ of passage with the crown signet",
+          "regionId": "region-1",
+          "requires": [
+            {
+              "kind": "item",
+              "id": "item-3"
+            }
+          ]
+        },
+        {
+          "id": "lock-1-route-3",
+          "approach": "sneak",
+          "text": "Cross under the bridge at night once the watch is thinned",
+          "regionId": "region-1",
+          "requires": [
+            {
+              "kind": "beat",
+              "id": "beat-1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lock-2",
+      "templateId": "collapsed-tunnel",
+      "name": "a collapsed tunnel",
+      "regionId": "region-3",
+      "routes": [
+        {
+          "id": "lock-2-route-1",
+          "approach": "read",
+          "text": "Find the old way around using the miner's map",
+          "regionId": "region-2",
+          "requires": [
+            {
+              "kind": "item",
+              "id": "item-4"
+            }
+          ]
+        },
+        {
+          "id": "lock-2-route-2",
+          "approach": "fight",
+          "text": "Clear the rubble and the things nesting in it",
+          "regionId": "region-2",
+          "requires": [
+            {
+              "kind": "beat",
+              "id": "beat-4"
+            }
+          ]
+        },
+        {
+          "id": "lock-2-route-3",
+          "approach": "talk",
+          "text": "Get Aldric Edevane to show you the smugglers' bypass",
+          "regionId": "region-2",
+          "requires": [
+            {
+              "kind": "npc",
+              "id": "npc-8"
+            },
+            {
+              "kind": "ally",
+              "id": "npc-8"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "item-1",
+      "name": "Tidepriest's reliquary",
+      "regionId": "region-1",
+      "spot": "net-loft"
+    },
+    {
+      "id": "item-2",
+      "name": "Drowned Key",
+      "regionId": "region-1",
+      "spot": "tavern cellar"
+    },
+    {
+      "id": "item-3",
+      "name": "crown signet",
+      "regionId": "region-1",
+      "spot": "boathouse rafters"
+    },
+    {
+      "id": "item-4",
+      "name": "miner's map",
+      "regionId": "region-1",
+      "spot": "chapel crypt door"
+    }
+  ],
+  "encounters": [
+    {
+      "id": "encounter-1",
+      "regionId": "region-1",
+      "spot": "the drying racks",
+      "enemyIds": [
+        "drowned-thrall"
+      ],
+      "tier": 0
+    },
+    {
+      "id": "encounter-2",
+      "regionId": "region-2",
+      "spot": "the flooded stair",
+      "enemyIds": [
+        "drowned-thrall"
+      ],
+      "tier": 1
+    },
+    {
+      "id": "encounter-3",
+      "regionId": "region-2",
+      "spot": "the great hall",
+      "enemyIds": [
+        "drowned-thrall"
+      ],
+      "tier": 1
+    },
+    {
+      "id": "encounter-4",
+      "regionId": "region-3",
+      "spot": "the lip of the breach",
+      "enemyIds": [
+        "marsh-hag",
+        "abyssal-knight"
+      ],
+      "tier": 2
+    },
+    {
+      "id": "encounter-5",
+      "regionId": "region-3",
+      "spot": "the drowned shrine",
+      "enemyIds": [
+        "abyssal-knight",
+        "marsh-hag",
+        "abyssal-knight"
+      ],
+      "tier": 2
+    }
+  ],
+  "beats": [
+    {
+      "id": "beat-1",
+      "templateId": "a-body-on-the-shore",
+      "index": 0,
+      "title": "Identify the body on the shore",
+      "summary": "A body washed up wearing a faction's colors, and it was not drowned.",
+      "final": false,
+      "routes": [
+        {
+          "id": "beat-1-route-1",
+          "approach": "steal",
+          "text": "Steal the coroner's report before the crown buries it",
+          "regionId": "region-1",
+          "requires": []
+        },
+        {
+          "id": "beat-1-route-2",
+          "approach": "read",
+          "text": "Read the wounds and the salt in the lungs",
+          "regionId": "region-1",
+          "requires": []
+        },
+        {
+          "id": "beat-1-route-3",
+          "approach": "talk",
+          "text": "Get Wren Drownwell to admit who the dead man was",
+          "regionId": "region-1",
+          "requires": [
+            {
+              "kind": "npc",
+              "id": "npc-2"
+            }
+          ]
+        }
+      ],
+      "revealsFactId": "fact-2"
+    },
+    {
+      "id": "beat-2",
+      "templateId": "recover-relic",
+      "index": 1,
+      "title": "Recover the relic",
+      "summary": "A relic tied to the Tide has gone missing, and everyone wants it.",
+      "final": false,
+      "routes": [
+        {
+          "id": "beat-2-route-1",
+          "approach": "talk",
+          "text": "Buy the relic back from the smugglers",
+          "regionId": "region-2",
+          "requires": [
+            {
+              "kind": "beat",
+              "id": "beat-1"
+            }
+          ]
+        },
+        {
+          "id": "beat-2-route-2",
+          "approach": "sneak",
+          "text": "Slip into the vault while the guard changes",
+          "regionId": "region-2",
+          "requires": [
+            {
+              "kind": "beat",
+              "id": "beat-1"
+            }
+          ]
+        },
+        {
+          "id": "beat-2-route-3",
+          "approach": "steal",
+          "text": "Lift the relic from Brother Cael's keeping",
+          "regionId": "region-1",
+          "requires": [
+            {
+              "kind": "npc",
+              "id": "npc-5"
+            },
+            {
+              "kind": "beat",
+              "id": "beat-1"
+            }
+          ]
+        },
+        {
+          "id": "beat-2-route-4",
+          "approach": "fight",
+          "text": "Take the relic from its thieves",
+          "regionId": "region-2",
+          "requires": [
+            {
+              "kind": "beat",
+              "id": "beat-1"
+            }
+          ]
+        }
+      ],
+      "revealsFactId": "fact-3"
+    },
+    {
+      "id": "beat-3",
+      "templateId": "save-the-village",
+      "index": 2,
+      "title": "Save the drowning village",
+      "summary": "The next rise will take a village whole. Decide who gets out.",
+      "final": false,
+      "routes": [
+        {
+          "id": "beat-3-route-1",
+          "approach": "fight",
+          "text": "Hold the causeway while the village flees",
+          "regionId": "region-1",
+          "requires": [
+            {
+              "kind": "beat",
+              "id": "beat-2"
+            }
+          ]
+        },
+        {
+          "id": "beat-3-route-2",
+          "approach": "talk",
+          "text": "Rally the villagers behind Nils Mournsea",
+          "regionId": "region-1",
+          "requires": [
+            {
+              "kind": "npc",
+              "id": "npc-6"
+            },
+            {
+              "kind": "beat",
+              "id": "beat-2"
+            }
+          ]
+        },
+        {
+          "id": "beat-3-route-3",
+          "approach": "read",
+          "text": "Find the high road on the old survey maps",
+          "regionId": "region-1",
+          "requires": [
+            {
+              "kind": "beat",
+              "id": "beat-2"
+            }
+          ]
+        }
+      ],
+      "revealsFactId": "fact-4"
+    },
+    {
+      "id": "beat-4",
+      "templateId": "expose-the-liar",
+      "index": 3,
+      "title": "Expose the liar",
+      "summary": "Someone close to power has been lying about the Tide. Prove it.",
+      "final": false,
+      "routes": [
+        {
+          "id": "beat-4-route-1",
+          "approach": "steal",
+          "text": "Steal the letters that prove the lie from the Tidepriest's reliquary",
+          "regionId": "region-1",
+          "requires": [
+            {
+              "kind": "item",
+              "id": "item-1"
+            },
+            {
+              "kind": "beat",
+              "id": "beat-3"
+            }
+          ]
+        },
+        {
+          "id": "beat-4-route-2",
+          "approach": "fight",
+          "text": "Catch the liar's agents in the act",
+          "regionId": "region-2",
+          "requires": [
+            {
+              "kind": "beat",
+              "id": "beat-3"
+            }
+          ]
+        },
+        {
+          "id": "beat-4-route-3",
+          "approach": "read",
+          "text": "Match the forged seals against the archive copies",
+          "regionId": "region-2",
+          "requires": [
+            {
+              "kind": "beat",
+              "id": "beat-3"
+            }
+          ]
+        },
+        {
+          "id": "beat-4-route-4",
+          "approach": "talk",
+          "text": "Turn Brother Cael against their master in front of witnesses",
+          "regionId": "region-1",
+          "requires": [
+            {
+              "kind": "npc",
+              "id": "npc-5"
+            },
+            {
+              "kind": "ally",
+              "id": "npc-5"
+            },
+            {
+              "kind": "beat",
+              "id": "beat-3"
+            }
+          ]
+        }
+      ],
+      "revealsFactId": "fact-5"
+    },
+    {
+      "id": "beat-5",
+      "templateId": "final-seal",
+      "index": 4,
+      "title": "Seal the Tide",
+      "summary": "Find what wakes the Hollow Tide and seal it below the sea before the coast is lost.",
+      "final": true,
+      "routes": [
+        {
+          "id": "beat-5-fight",
+          "approach": "fight",
+          "text": "Fight through the guardians of the breach and force the seal shut",
+          "regionId": "region-3",
+          "requires": [
+            {
+              "kind": "beat",
+              "id": "beat-4"
+            }
+          ],
+          "finale": "fight"
+        },
+        {
+          "id": "beat-5-prepared",
+          "approach": "talk",
+          "text": "With trusted hands at your side, hold the line long enough to close the breach without a blade drawn (Tobin Wrackmoor)",
+          "regionId": "region-3",
+          "requires": [
+            {
+              "kind": "beat",
+              "id": "beat-4"
+            },
+            {
+              "kind": "npc",
+              "id": "npc-3"
+            },
+            {
+              "kind": "ally",
+              "id": "npc-3"
+            }
+          ],
+          "finale": "prepared"
+        },
+        {
+          "id": "beat-5-ritual",
+          "approach": "read",
+          "text": "Speak the binding over the breach using the Drowned Key",
+          "regionId": "region-3",
+          "requires": [
+            {
+              "kind": "beat",
+              "id": "beat-4"
+            },
+            {
+              "kind": "item",
+              "id": "item-2"
+            }
+          ],
+          "finale": "ritual"
+        }
+      ],
+      "revealsFactId": null
+    }
+  ]
+}
