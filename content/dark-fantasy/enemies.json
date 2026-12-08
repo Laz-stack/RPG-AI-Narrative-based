@@ -1,0 +1,22 @@
+[
+  {"id": "drowned-thrall", "name": "Drowned Thrall", "stats": {"hp": 55, "attack": 11, "defense": 3, "speed": 7}, "moves": [
+    {"name": "Grasping Claw", "pattern": "single-strike", "power": 1.0},
+    {"name": "Brine Retch", "pattern": "projectile", "power": 0.8}
+  ]},
+  {"id": "cult-zealot", "name": "Choir Zealot", "stats": {"hp": 50, "attack": 12, "defense": 3, "speed": 11}, "moves": [
+    {"name": "Hooked Knife", "pattern": "double-strike", "power": 0.7},
+    {"name": "Hymn of Drowning", "pattern": "sweep", "power": 0.6, "stun": 0.15}
+  ]},
+  {"id": "crown-soldier", "name": "Crown Soldier", "stats": {"hp": 65, "attack": 12, "defense": 6, "speed": 8}, "moves": [
+    {"name": "Halberd Thrust", "pattern": "delayed-strike", "power": 1.2},
+    {"name": "Shield Bash", "pattern": "single-strike", "power": 0.8, "stun": 0.2}
+  ]},
+  {"id": "marsh-hag", "name": "Marsh Hag", "stats": {"hp": 60, "attack": 13, "defense": 2, "speed": 10}, "moves": [
+    {"name": "Reed Lash", "pattern": "flurry", "power": 0.5},
+    {"name": "Bog Curse", "pattern": "projectile", "power": 0.9, "stun": 0.2}
+  ]},
+  {"id": "abyssal-knight", "name": "Abyssal Knight", "stats": {"hp": 110, "attack": 15, "defense": 8, "speed": 8}, "moves": [
+    {"name": "Tide Cleaver", "pattern": "sweep", "power": 0.9},
+    {"name": "Pressure of the Deep", "pattern": "delayed-strike", "power": 1.4}
+  ]}
+]

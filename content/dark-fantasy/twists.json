@@ -1,0 +1,8 @@
+[
+  {"id": "priest-is-demon", "text": "{npc}, who tended your wounds, is a thing from the deep wearing a priest's face.", "target": "traitor", "betrayal": "fight", "trueForm": {"title": "Choir-Demon", "classId": "choir-demon"}},
+  {"id": "ally-is-heir", "text": "{npc} is the Antagonist's heir and has been reporting every step you take.", "target": "traitor", "betrayal": "leave"},
+  {"id": "mentor-made-the-tide", "text": "{npc}, your mentor, caused the first rise and has been trying to undo it through you.", "target": "mentor", "betrayal": "none"},
+  {"id": "rival-is-drowned", "text": "{npc} drowned in the first rise and came back; they have been the Tide's eyes all along.", "target": "rival", "betrayal": "fight", "trueForm": {"title": "Drowned Revenant", "classId": "drowned-revenant"}},
+  {"id": "guardian-sold-the-key", "text": "{npc}, who guards the way, sold the key to the Antagonist long before you arrived.", "target": "guardian", "betrayal": "leave"},
+  {"id": "broker-plays-both", "text": "{npc} has been selling your secrets to the Antagonist and the Antagonist's secrets to you.", "target": "broker", "betrayal": "leave"}
+]

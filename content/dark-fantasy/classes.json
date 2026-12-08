@@ -1,0 +1,62 @@
+[
+  {"id": "knight", "name": "Knight", "playable": true, "stats": {"hp": 120, "resource": 12, "attack": 14, "defense": 8, "speed": 8}, "patterns": ["single-strike", "sweep"], "skills": [
+    {"id": "cleave", "name": "Cleave", "cost": 0, "target": "enemy", "effects": [{"kind": "damage", "power": 1.0}]},
+    {"id": "shield-wall", "name": "Shield Wall", "cost": 3, "target": "all-allies", "effects": [{"kind": "guard", "turns": 2}]},
+    {"id": "sundering-blow", "name": "Sundering Blow", "cost": 4, "target": "enemy", "effects": [{"kind": "damage", "power": 1.6}, {"kind": "weaken", "turns": 2}]},
+    {"id": "oath-of-iron", "name": "Oath of Iron", "cost": 6, "target": "all-enemies", "effects": [{"kind": "damage", "power": 1.1}], "ability": true}
+  ]},
+  {"id": "witch", "name": "Sea-Witch", "playable": true, "stats": {"hp": 80, "resource": 30, "attack": 16, "defense": 3, "speed": 10}, "patterns": ["projectile", "delayed-strike"], "skills": [
+    {"id": "salt-bolt", "name": "Salt Bolt", "cost": 0, "target": "enemy", "effects": [{"kind": "damage", "power": 0.9}]},
+    {"id": "undertow", "name": "Undertow", "cost": 6, "target": "all-enemies", "effects": [{"kind": "damage", "power": 1.0}]},
+    {"id": "brine-hex", "name": "Brine Hex", "cost": 4, "target": "enemy", "effects": [{"kind": "weaken", "turns": 3}, {"kind": "stun", "chance": 0.35}]},
+    {"id": "drowning-word", "name": "Drowning Word", "cost": 10, "target": "enemy", "effects": [{"kind": "damage", "power": 2.4}], "ability": true}
+  ]},
+  {"id": "cutpurse", "name": "Cutpurse", "playable": true, "stats": {"hp": 90, "resource": 16, "attack": 13, "defense": 5, "speed": 14}, "patterns": ["double-strike", "flurry"], "skills": [
+    {"id": "quick-knife", "name": "Quick Knife", "cost": 0, "target": "enemy", "effects": [{"kind": "damage", "power": 1.0}]},
+    {"id": "dirty-trick", "name": "Dirty Trick", "cost": 3, "target": "enemy", "effects": [{"kind": "stun", "chance": 0.6}]},
+    {"id": "twin-cuts", "name": "Twin Cuts", "cost": 4, "target": "enemy", "effects": [{"kind": "damage", "power": 1.7}]},
+    {"id": "smoke-and-salt", "name": "Smoke and Salt", "cost": 6, "target": "all-enemies", "effects": [{"kind": "stun", "chance": 0.4}, {"kind": "damage", "power": 0.6}], "ability": true}
+  ]},
+  {"id": "priest", "name": "Lamp-Priest", "playable": true, "stats": {"hp": 95, "resource": 24, "attack": 10, "defense": 6, "speed": 9}, "patterns": ["single-strike", "projectile"], "skills": [
+    {"id": "censer-strike", "name": "Censer Strike", "cost": 0, "target": "enemy", "effects": [{"kind": "damage", "power": 0.9}]},
+    {"id": "mending-light", "name": "Mending Light", "cost": 4, "target": "ally", "effects": [{"kind": "heal", "power": 2.6}]},
+    {"id": "vigil", "name": "Vigil", "cost": 6, "target": "all-allies", "effects": [{"kind": "heal", "power": 1.3}]},
+    {"id": "last-lamp", "name": "Last Lamp", "cost": 8, "target": "all-enemies", "effects": [{"kind": "damage", "power": 1.0}, {"kind": "weaken", "turns": 2}], "ability": true}
+  ]},
+  {"id": "harpooner", "name": "Harpooner", "playable": true, "stats": {"hp": 105, "resource": 14, "attack": 15, "defense": 5, "speed": 11}, "patterns": ["projectile", "single-strike"], "skills": [
+    {"id": "harpoon", "name": "Harpoon", "cost": 0, "target": "enemy", "effects": [{"kind": "damage", "power": 1.0}]},
+    {"id": "reel-in", "name": "Reel In", "cost": 3, "target": "enemy", "effects": [{"kind": "damage", "power": 0.8}, {"kind": "stun", "chance": 0.45}]},
+    {"id": "brace", "name": "Brace", "cost": 2, "target": "self", "effects": [{"kind": "guard", "turns": 2}, {"kind": "restore", "amount": 3}]},
+    {"id": "whale-killer", "name": "Whale-Killer", "cost": 7, "target": "enemy", "effects": [{"kind": "damage", "power": 2.1}], "ability": true}
+  ]},
+  {"id": "drowned-hierophant", "name": "Drowned Hierophant", "playable": false, "stats": {"hp": 260, "resource": 30, "attack": 15, "defense": 6, "speed": 9}, "patterns": ["sweep", "delayed-strike", "projectile"], "skills": [
+    {"id": "tide-sermon", "name": "Tide Sermon", "cost": 0, "target": "all-enemies", "effects": [{"kind": "damage", "power": 0.8}]},
+    {"id": "deep-blessing", "name": "Deep Blessing", "cost": 6, "target": "self", "effects": [{"kind": "heal", "power": 2.0}]},
+    {"id": "drown", "name": "Drown", "cost": 4, "target": "enemy", "effects": [{"kind": "damage", "power": 1.6}]},
+    {"id": "choir-call", "name": "Choir Call", "cost": 8, "target": "all-enemies", "effects": [{"kind": "stun", "chance": 0.3}], "ability": true}
+  ]},
+  {"id": "iron-regent", "name": "Iron Regent", "playable": false, "stats": {"hp": 280, "resource": 20, "attack": 16, "defense": 9, "speed": 8}, "patterns": ["single-strike", "double-strike", "sweep"], "skills": [
+    {"id": "royal-edict", "name": "Royal Edict", "cost": 0, "target": "enemy", "effects": [{"kind": "damage", "power": 1.1}]},
+    {"id": "crown-guard", "name": "Crown Guard", "cost": 4, "target": "self", "effects": [{"kind": "guard", "turns": 2}]},
+    {"id": "execution", "name": "Execution", "cost": 6, "target": "enemy", "effects": [{"kind": "damage", "power": 1.9}]},
+    {"id": "levy", "name": "Levy", "cost": 5, "target": "all-enemies", "effects": [{"kind": "weaken", "turns": 2}], "ability": true}
+  ]},
+  {"id": "brine-broker", "name": "Brine Broker", "playable": false, "stats": {"hp": 240, "resource": 24, "attack": 14, "defense": 5, "speed": 12}, "patterns": ["double-strike", "flurry", "projectile"], "skills": [
+    {"id": "hooked-knife", "name": "Hooked Knife", "cost": 0, "target": "enemy", "effects": [{"kind": "damage", "power": 1.0}]},
+    {"id": "bought-loyalty", "name": "Bought Loyalty", "cost": 5, "target": "enemy", "effects": [{"kind": "stun", "chance": 0.5}]},
+    {"id": "riptide", "name": "Riptide", "cost": 6, "target": "all-enemies", "effects": [{"kind": "damage", "power": 0.9}]},
+    {"id": "salvage", "name": "Salvage", "cost": 4, "target": "self", "effects": [{"kind": "heal", "power": 1.5}]}
+  ]},
+  {"id": "choir-demon", "name": "Choir-Demon", "playable": false, "stats": {"hp": 200, "resource": 24, "attack": 15, "defense": 5, "speed": 11}, "patterns": ["flurry", "sweep"], "skills": [
+    {"id": "false-hymn", "name": "False Hymn", "cost": 0, "target": "all-enemies", "effects": [{"kind": "damage", "power": 0.7}]},
+    {"id": "betrayers-mercy", "name": "Betrayer's Mercy", "cost": 5, "target": "self", "effects": [{"kind": "heal", "power": 1.8}]},
+    {"id": "rend", "name": "Rend", "cost": 4, "target": "enemy", "effects": [{"kind": "damage", "power": 1.7}]},
+    {"id": "unmasking", "name": "Unmasking", "cost": 8, "target": "all-enemies", "effects": [{"kind": "weaken", "turns": 2}, {"kind": "stun", "chance": 0.25}], "ability": true}
+  ]},
+  {"id": "drowned-revenant", "name": "Drowned Revenant", "playable": false, "stats": {"hp": 210, "resource": 18, "attack": 16, "defense": 6, "speed": 10}, "patterns": ["delayed-strike", "double-strike"], "skills": [
+    {"id": "grave-grip", "name": "Grave Grip", "cost": 0, "target": "enemy", "effects": [{"kind": "damage", "power": 1.0}, {"kind": "stun", "chance": 0.15}]},
+    {"id": "black-water", "name": "Black Water", "cost": 5, "target": "all-enemies", "effects": [{"kind": "damage", "power": 0.9}]},
+    {"id": "old-grudge", "name": "Old Grudge", "cost": 4, "target": "enemy", "effects": [{"kind": "damage", "power": 1.6}]},
+    {"id": "return", "name": "Return", "cost": 8, "target": "self", "effects": [{"kind": "heal", "power": 2.2}], "ability": true}
+  ]}
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "drowned-god",
+    "name": "A drowned god",
+    "reveal": "The Tide is the breath of a god drowned beneath the bay, and every sermon about it was written to keep it sleeping.",
+    "objectives": ["seal", "bargain", "claim", "escape"],
+    "clues": ["Fishermen hear singing under the water on the nights the Tide rises", "The oldest chapel faces the sea, not the sky", "A temple record names a god that no one prays to anymore", "Drowned sailors come back with the same words on their lips"]
+  },
+  {
+    "id": "failed-ward",
+    "name": "A failed ward",
+    "reveal": "The Tide is what leaks through a ward the first kings built and let rot; the crown has known for a generation.",
+    "objectives": ["seal", "destroy", "escape"],
+    "clues": ["Ward-stones along the cliffs are cracked in the same pattern", "The crown stopped paying the ward-keepers twenty years ago", "Old maps show a wall under the sea", "Every rise of the Tide starts at the same broken stone"]
+  },
+  {
+    "id": "kings-debt",
+    "name": "A king's debt",
+    "reveal": "The Tide is a creditor. A dead king borrowed the coast's prosperity from the deep, and the debt has come due.",
+    "objectives": ["bargain", "destroy", "escape"],
+    "clues": ["The kingdom grew rich in a single generation, too fast", "A sealed royal contract is written in salt-ink", "Each rise of the Tide takes exactly what was once given", "The royal coffers hold coins no mint ever struck"]
+  },
+  {
+    "id": "hungry-dead",
+    "name": "The hungry dead",
+    "reveal": "The Tide is the coast's drowned dead, unburied and unmourned, walking home all at once.",
+    "objectives": ["seal", "bargain", "escape"],
+    "clues": ["Graves by the shore are empty and the earth is wet", "The drowned are never given rites in this kingdom", "The Tide always reaches the old burial grounds first", "Mourning songs were banned three kings ago"]
+  },
+  {
+    "id": "stolen-heart",
+    "name": "A stolen heart",
+    "reveal": "The Tide is the sea searching for a heart that was cut from it and hidden in the kingdom.",
+    "objectives": ["destroy", "claim", "bargain"],
+    "clues": ["The Tide moves toward the capital, not the low ground", "A relic in the cathedral beats like something alive", "Every rise follows the relic when it is moved", "Smugglers will not carry anything from the cathedral"]
+  },
+  {
+    "id": "sleeping-leviathan",
+    "name": "A sleeping leviathan",
+    "reveal": "The Tide is the breathing of a leviathan curled under the coast; the kingdom is built on its back.",
+    "objectives": ["seal", "destroy", "escape", "claim"],
+    "clues": ["The ground shakes in a slow rhythm before every rise", "Wells taste of salt even far inland", "Bones larger than ships lie in the cliff caves", "The quarry walls are scaled"]
+  },
+  {
+    "id": "broken-oath",
+    "name": "A broken oath",
+    "reveal": "The Tide is a curse laid by a sea-witch whose oath with the founding house was broken on its wedding night.",
+    "objectives": ["bargain", "seal", "destroy"],
+    "clues": ["The founding house's crest once showed a woman of the sea", "Every rise begins on the anniversary of a royal wedding", "A drowned bride appears in the dreams of the coast", "The founding charter has a torn page"]
+  },
+  {
+    "id": "mirror-sea",
+    "name": "A mirror sea",
+    "reveal": "The Tide is another kingdom, drowned in another world, pressing through to take this one's place.",
+    "objectives": ["seal", "claim", "escape"],
+    "clues": ["Reflections in seawater show streets that do not exist", "Some of the drowned speak with this kingdom's accent but name other kings", "Sailors return with coins from a mint that never existed", "The Tide leaves buildings behind that no one built"]
+  }
+]

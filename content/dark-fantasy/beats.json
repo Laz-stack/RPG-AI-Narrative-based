@@ -1,0 +1,59 @@
+[
+  {"id": "first-sign", "phase": "early", "title": "Find the first sign", "summary": "Learn what woke {threat} and where it rose first.", "routes": [
+    {"approach": "talk", "text": "Get {npc} to tell you what they saw the night of the first rise", "needs": ["npc:witness"], "where": "npc-home"},
+    {"approach": "read", "text": "Search the tide records in the {item}", "needs": ["item"], "where": "hub", "itemNames": ["harbor logbook", "chapel tide-roll"]},
+    {"approach": "sneak", "text": "Follow the night procession down to the shore", "where": "any"},
+    {"approach": "fight", "text": "Drive off the drowned at the old pier and read the marks they leave", "where": "any"}
+  ]},
+  {"id": "missing-keeper", "phase": "early", "title": "Find the missing ward-keeper", "summary": "The last person who understood the wards has vanished.", "routes": [
+    {"approach": "talk", "text": "Ask {npc} where the keeper drank on the night they vanished", "needs": ["npc:broker"], "where": "npc-home"},
+    {"approach": "steal", "text": "Take the keeper's journal from the {item}", "needs": ["item"], "where": "any", "itemNames": ["locked sea-chest", "lamplighter strongbox"]},
+    {"approach": "read", "text": "Trace the keeper's route from the ward-stone chalk marks", "where": "any"},
+    {"approach": "fight", "text": "Ambush the cultists who took the keeper", "where": "any"}
+  ]},
+  {"id": "a-body-on-the-shore", "phase": "early", "title": "Identify the body on the shore", "summary": "A body washed up wearing a faction's colors, and it was not drowned.", "routes": [
+    {"approach": "talk", "text": "Get {npc} to admit who the dead man was", "needs": ["npc:any"], "where": "npc-home"},
+    {"approach": "read", "text": "Read the wounds and the salt in the lungs", "where": "hub"},
+    {"approach": "steal", "text": "Steal the coroner's report before the crown buries it", "where": "hub"}
+  ]},
+  {"id": "win-an-ally", "phase": "mid", "title": "Win an ally with power", "summary": "Nobody stops the Tide alone. Win a faction to your side.", "routes": [
+    {"approach": "talk", "text": "Persuade {npc} to bring their people to your cause", "needs": ["npc:any"], "where": "npc-home"},
+    {"approach": "steal", "text": "Steal the proof of {faction}'s secret and use it as leverage", "where": "any"},
+    {"approach": "fight", "text": "Win {faction}'s respect in a trial of arms", "where": "any"},
+    {"approach": "read", "text": "Find the old treaty that binds {faction} to help in the {item}", "needs": ["item"], "where": "any", "itemNames": ["crown archive", "guild charter-box"]}
+  ]},
+  {"id": "learn-the-cost", "phase": "mid", "title": "Learn the cost", "summary": "Find out what stopping the Tide will cost, and who will pay it.", "routes": [
+    {"approach": "talk", "text": "Get {npc} to tell you what the first kings paid", "needs": ["npc:mentor"], "where": "npc-home"},
+    {"approach": "read", "text": "Decipher the founding charter's torn page", "where": "any"},
+    {"approach": "sneak", "text": "Listen in on the Choir's midnight rite", "where": "deepest-open"},
+    {"approach": "fight", "text": "Take the answer from a drowned priest by force", "where": "deepest-open"}
+  ]},
+  {"id": "recover-relic", "phase": "mid", "title": "Recover the relic", "summary": "A relic tied to the Tide has gone missing, and everyone wants it.", "routes": [
+    {"approach": "steal", "text": "Lift the relic from {npc}'s keeping", "needs": ["npc:any"], "where": "npc-home"},
+    {"approach": "talk", "text": "Buy the relic back from the smugglers", "where": "any"},
+    {"approach": "sneak", "text": "Slip into the vault while the guard changes", "where": "deepest-open"},
+    {"approach": "fight", "text": "Take the relic from its thieves", "where": "deepest-open"}
+  ]},
+  {"id": "save-the-village", "phase": "mid", "title": "Save the drowning village", "summary": "The next rise will take a village whole. Decide who gets out.", "routes": [
+    {"approach": "talk", "text": "Rally the villagers behind {npc}", "needs": ["npc:any"], "where": "hub"},
+    {"approach": "read", "text": "Find the high road on the old survey maps", "where": "hub"},
+    {"approach": "fight", "text": "Hold the causeway while the village flees", "where": "any"}
+  ]},
+  {"id": "expose-the-liar", "phase": "late", "title": "Expose the liar", "summary": "Someone close to power has been lying about the Tide. Prove it.", "routes": [
+    {"approach": "talk", "text": "Turn {npc} against their master in front of witnesses", "needs": ["ally:any"], "where": "npc-home"},
+    {"approach": "steal", "text": "Steal the letters that prove the lie from the {item}", "needs": ["item"], "where": "any", "itemNames": ["Regent's writing desk", "Tidepriest's reliquary"]},
+    {"approach": "read", "text": "Match the forged seals against the archive copies", "where": "any"},
+    {"approach": "fight", "text": "Catch the liar's agents in the act", "where": "deepest-open"}
+  ]},
+  {"id": "open-the-way-down", "phase": "late", "title": "Open the way down", "summary": "Find the path to the heart of the Tide.", "routes": [
+    {"approach": "read", "text": "Chart the way down from the {item}", "needs": ["item"], "where": "any", "itemNames": ["drowned map", "founder's lodestone"]},
+    {"approach": "talk", "text": "Have {npc} lead you through the old ways", "needs": ["ally:any"], "where": "deepest-open"},
+    {"approach": "sneak", "text": "Follow the drowned when they walk home", "where": "deepest-open"},
+    {"approach": "fight", "text": "Cut a path through the Tide's guardians", "where": "deepest-open"}
+  ]},
+  {"id": "break-the-choir", "phase": "late", "title": "Break the Choir", "summary": "The Choir's song feeds the Tide. Silence it.", "routes": [
+    {"approach": "talk", "text": "Convince {npc} to stop singing", "needs": ["npc:any"], "where": "npc-home"},
+    {"approach": "steal", "text": "Steal the Choir's hymnal", "where": "deepest-open"},
+    {"approach": "fight", "text": "Scatter the Choir at its midnight rite", "where": "deepest-open"}
+  ]}
+]

@@ -1,0 +1,110 @@
+{
+  "givenNames": [
+    "Aldric",
+    "Brenna",
+    "Caspar",
+    "Dagny",
+    "Edda",
+    "Fennick",
+    "Gisela",
+    "Harrow",
+    "Isolde",
+    "Jory",
+    "Kestrel",
+    "Lisbet",
+    "Maren",
+    "Nils",
+    "Odile",
+    "Perrin",
+    "Quill",
+    "Rowan",
+    "Sabine",
+    "Tobin",
+    "Ulla",
+    "Veit",
+    "Wren",
+    "Yseult",
+    "Ansel",
+    "Brother Cael",
+    "Morwen",
+    "Sister Hale"
+  ],
+  "familyNames": [
+    "Ashgrove",
+    "Blackwater",
+    "Corran",
+    "Drownwell",
+    "Edevane",
+    "Gullwing",
+    "Harker",
+    "Mournsea",
+    "Saltmarsh",
+    "Tidewell",
+    "Vane",
+    "Wrackmoor"
+  ],
+  "wants": [
+    "to get their family out before the next rise",
+    "to be forgiven for something they did",
+    "to find a brother lost to the Tide",
+    "to see their faction win",
+    "money, enough to leave",
+    "to prove the old stories right",
+    "revenge on whoever drowned their village",
+    "to keep one promise they made"
+  ],
+  "fears": [
+    "the water",
+    "being found out",
+    "dying unburied",
+    "the church",
+    "being left behind",
+    "the singing at night",
+    "the crown's soldiers",
+    "their own temper"
+  ],
+  "secrets": [
+    "they drowned a man and let the Tide take the blame",
+    "they hear the singing and have started to answer",
+    "they sold the location of a ward-stone",
+    "they are not who they say they are",
+    "they carry a letter they were paid never to deliver",
+    "they were there the night the first wave came",
+    "they owe their life to the cult",
+    "they stole from the chapel's reliquary"
+  ],
+  "favors": [
+    {
+      "approach": "talk",
+      "text": "Carry {npc}'s message to someone they cannot face"
+    },
+    {
+      "approach": "talk",
+      "text": "Stand with {npc} when the guild comes to collect"
+    },
+    {
+      "approach": "read",
+      "text": "Find the grave of {npc}'s lost brother in the parish rolls"
+    },
+    {
+      "approach": "steal",
+      "text": "Steal back the heirloom {npc} pawned"
+    },
+    {
+      "approach": "sneak",
+      "text": "Get {npc}'s family past the crown's checkpoint at night"
+    },
+    {
+      "approach": "read",
+      "text": "Decode the letter {npc} has been carrying for a year"
+    },
+    {
+      "approach": "steal",
+      "text": "Take {npc}'s debt-marker from the moneylender's box"
+    },
+    {
+      "approach": "talk",
+      "text": "Talk {npc}'s sister out of joining the Choir"
+    }
+  ]
+}

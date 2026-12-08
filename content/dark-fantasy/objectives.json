@@ -1,0 +1,57 @@
+[
+  {
+    "id": "seal",
+    "title": "Seal the Tide",
+    "brief": "Find what wakes {threat} and seal it below the sea before the coast is lost.",
+    "finaleRoutes": {
+      "fight": "Fight through the guardians of the breach and force the seal shut",
+      "prepared": "With trusted hands at your side, hold the line long enough to close the breach without a blade drawn",
+      "ritual": "Speak the binding over the breach using the {item}",
+      "ritualItems": ["Ward-Bell of Saint Orme", "Drowned Key", "Salt Psalter"]
+    }
+  },
+  {
+    "id": "destroy",
+    "title": "Destroy the Tide",
+    "brief": "End {threat} for good, whatever it costs the kingdom.",
+    "finaleRoutes": {
+      "fight": "Strike down the heart of the Tide and everything that defends it",
+      "prepared": "Turn the Tide's own servants against it, so it dies without your hand on the blade",
+      "ritual": "Break the Tide's anchor with the {item}",
+      "ritualItems": ["Lantern of Last Light", "Iron Psalm", "Hollow Spear"]
+    }
+  },
+  {
+    "id": "bargain",
+    "title": "Bargain with the Tide",
+    "brief": "Learn what {threat} wants, and strike a bargain the kingdom can survive.",
+    "finaleRoutes": {
+      "fight": "Defeat the Tide's champion to earn the right to name terms",
+      "prepared": "Bring witnesses the Tide will listen to, and argue the bargain down",
+      "ritual": "Offer the {item} as the first payment of the pact",
+      "ritualItems": ["Crown of Brine", "Ledger of Drowned Debts", "Pearl of the First Oath"]
+    }
+  },
+  {
+    "id": "claim",
+    "title": "Claim the Tide",
+    "brief": "Take the power behind {threat} before anyone else can.",
+    "finaleRoutes": {
+      "fight": "Cut down your rivals at the source and seize the Tide",
+      "prepared": "Convince the Tide's keepers to hand the power to you willingly",
+      "ritual": "Bind the Tide to yourself through the {item}",
+      "ritualItems": ["Abyssal Signet", "Black Chalice", "Mask of the Drowned King"]
+    }
+  },
+  {
+    "id": "escape",
+    "title": "Escape the Tide",
+    "brief": "The coast is lost. Get the people you can out before {threat} takes the rest.",
+    "finaleRoutes": {
+      "fight": "Hold the last road open against everything the Tide sends",
+      "prepared": "Lead the survivors out by a route only your allies know",
+      "ritual": "Calm the waters for one night with the {item} and sail",
+      "ritualItems": ["Storm-Glass Compass", "Ferryman's Coin", "Gull-Feather Charm"]
+    }
+  }
+]

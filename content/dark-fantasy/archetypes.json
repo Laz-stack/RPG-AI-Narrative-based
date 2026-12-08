@@ -1,0 +1,10 @@
+[
+  {"id": "mentor", "description": "Knows more than they say and wants the player to succeed, mostly.", "companion": true, "occupations": ["retired ward-keeper", "old knight", "chapel scholar", "ship's surgeon"]},
+  {"id": "traitor", "description": "Close to the player, secretly working for someone else.", "companion": true, "occupations": ["sellsword", "novice priest", "guild clerk", "wandering healer"]},
+  {"id": "rival", "description": "Chasing the same goal for different reasons.", "companion": true, "occupations": ["treasure hunter", "lamplighter captain", "duelist", "witch-finder"]},
+  {"id": "witness", "description": "Saw something that matters and is afraid to say it.", "companion": false, "occupations": ["fisher", "gravedigger", "lighthouse boy", "washerwoman"]},
+  {"id": "broker", "description": "Trades in secrets and favors with every side.", "companion": true, "occupations": ["fence", "tavern keeper", "harbor scribe", "pawnbroker"]},
+  {"id": "zealot", "description": "Believes completely in one faction's cause.", "companion": false, "occupations": ["choir singer", "inquisitor", "street preacher", "crown loyalist"]},
+  {"id": "innocent", "description": "Has nothing to do with the plot until the plot comes for them.", "companion": false, "occupations": ["orphan", "baker", "shepherd", "young bride"]},
+  {"id": "guardian", "description": "Protects a place, a person or a secret, and will not move easily.", "companion": true, "occupations": ["gatekeeper", "crypt warden", "sea-wall sergeant", "hermit"]}
+]

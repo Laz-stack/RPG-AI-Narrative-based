@@ -1,0 +1,27 @@
+[
+  {"id": "sea-gate", "name": "a barred sea gate", "kinds": ["interior", "deep"], "routes": [
+    {"approach": "steal", "text": "Steal the gate key from the {item}", "needs": ["item"], "itemNames": ["warden's keyring", "captain's sea-chest"]},
+    {"approach": "talk", "text": "Have {npc} vouch for you to the gate watch", "needs": ["ally:any"]},
+    {"approach": "fight", "text": "Break the gate and the guards behind it", "needs": ["beat:any"]}
+  ]},
+  {"id": "flooded-pass", "name": "a flooded passage", "kinds": ["wild", "deep"], "routes": [
+    {"approach": "read", "text": "Read the low-water times from the {item}", "needs": ["item"], "itemNames": ["tide almanac", "drowned pilot's log"]},
+    {"approach": "sneak", "text": "Follow {npc}'s secret path above the waterline", "needs": ["ally:any"]},
+    {"approach": "talk", "text": "Wait for word that the waters have dropped", "needs": ["beat:any"]}
+  ]},
+  {"id": "sealed-door", "name": "a ward-sealed door", "kinds": ["interior", "deep"], "routes": [
+    {"approach": "read", "text": "Break the seal with the words in the {item}", "needs": ["item"], "itemNames": ["ward-keeper's primer", "chapel psalter"]},
+    {"approach": "talk", "text": "Ask {npc} to open the seal for you", "needs": ["ally:any"]},
+    {"approach": "fight", "text": "Force the seal open and face what waits behind it", "needs": ["beat:any"]}
+  ]},
+  {"id": "guarded-bridge", "name": "a guarded bridge", "kinds": ["wild", "interior"], "routes": [
+    {"approach": "talk", "text": "Talk your way across with {npc}'s pass", "needs": ["ally:any"]},
+    {"approach": "steal", "text": "Forge a writ of passage with the {item}", "needs": ["item"], "itemNames": ["guild seal", "crown signet"]},
+    {"approach": "sneak", "text": "Cross under the bridge at night once the watch is thinned", "needs": ["beat:any"]}
+  ]},
+  {"id": "collapsed-tunnel", "name": "a collapsed tunnel", "kinds": ["wild", "deep"], "routes": [
+    {"approach": "read", "text": "Find the old way around using the {item}", "needs": ["item"], "itemNames": ["miner's map", "smuggler's chart"]},
+    {"approach": "fight", "text": "Clear the rubble and the things nesting in it", "needs": ["beat:any"]},
+    {"approach": "talk", "text": "Get {npc} to show you the smugglers' bypass", "needs": ["ally:any"]}
+  ]}
+]

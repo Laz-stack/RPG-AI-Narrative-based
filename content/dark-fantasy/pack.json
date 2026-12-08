@@ -1,0 +1,13 @@
+{
+  "genre": "dark-fantasy",
+  "name": "Hollowtide",
+  "displayNames": {
+    "pressureClock": "the Tide",
+    "abilitySlot": "Spell",
+    "abilityResource": "Mana",
+    "threat": "the Hollow Tide"
+  },
+  "tone": {
+    "banned": ["okay", "awesome", "lol", "cool", "dude", "internet", "phone", "computer", "robot", "laser", "gun", "pistol", "rifle", "cyber", "android", "spaceship", "galaxy"]
+  }
+}

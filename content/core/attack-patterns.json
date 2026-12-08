@@ -1,0 +1,8 @@
+[
+  {"id": "single-strike", "name": "Single strike", "strikes": 1, "windowMs": 260, "difficulty": 0.25, "hitsParty": false, "telegraph": "a clear wind-up, then one blow"},
+  {"id": "double-strike", "name": "Double strike", "strikes": 2, "windowMs": 220, "difficulty": 0.35, "hitsParty": false, "telegraph": "two blows in quick rhythm"},
+  {"id": "delayed-strike", "name": "Delayed strike", "strikes": 1, "windowMs": 200, "difficulty": 0.45, "hitsParty": false, "telegraph": "a long feint, then a late blow"},
+  {"id": "sweep", "name": "Sweep", "strikes": 1, "windowMs": 240, "difficulty": 0.35, "hitsParty": true, "telegraph": "a wide arc that catches the whole party"},
+  {"id": "projectile", "name": "Projectile", "strikes": 1, "windowMs": 300, "difficulty": 0.3, "hitsParty": false, "telegraph": "something thrown or cast from range"},
+  {"id": "flurry", "name": "Flurry", "strikes": 3, "windowMs": 180, "difficulty": 0.5, "hitsParty": false, "telegraph": "three fast strikes, the last one heavy"}
+]
