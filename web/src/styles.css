@@ -243,8 +243,7 @@ button.pane:disabled { filter: saturate(.35) brightness(.7); }
     linear-gradient(180deg, #0f1312, #161c1a);
 }
 .scroll-all { align-content: start; }
-.entry { padding: 11px 14px 12px; line-height: 1.45; max-width: 68ch; }
-.entry { max-width: none; }
+.entry { padding: 11px 14px 12px; line-height: 1.45; }
 .entry.you { font-style: italic; color: var(--ink-dim); padding-left: 22%; text-align: right; }
 .entry.fresh { animation: dawn 1.6s var(--ease-out) both; }
 /* Light filling the pane like dawn: it rises from the foot of the glass. */
@@ -270,7 +269,7 @@ button.pane:disabled { filter: saturate(.35) brightness(.7); }
 }
 .actions > * { flex-shrink: 0; }
 .group {
-  font: 500 1.15rem/1 var(--display);
+  font: 600 1.15rem/1 var(--display);
   color: var(--ink-dim);
   padding: 10px 12px 5px;
   font-size: 1rem;
