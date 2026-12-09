@@ -225,7 +225,7 @@ interface Pane {
   lit?: boolean;
   handler: () => void;
   /** Where it stands in the 3D village. */
-  at?: { id: string; kind: SpotKind; name: string; full: string; hint?: string };
+  at?: { id: string; kind: SpotKind; name: string; full: string };
 }
 
 function npcSpot(id: string): NonNullable<Pane['at']> {
@@ -271,7 +271,7 @@ function worldPanes(g: Game): { heading: string; panes: Pane[] }[] {
       handler: () => doAction(a),
       at:
         owner.kind === 'beat'
-          ? { id: `route-${route.id}`, kind: 'story', name: route.finale ? 'The end' : 'Story', full: route.finale ? 'The end' : 'The story', hint: APPROACH_WORDS[route.approach] }
+          ? { id: `route-${route.id}`, kind: 'story', name: route.finale ? 'The end' : cap(APPROACH_WORDS[route.approach] ?? 'Story'), full: route.finale ? 'The end' : `The story, ${APPROACH_WORDS[route.approach] ?? 'onward'}` }
           : owner.kind === 'lock'
             ? { id: `route-${route.id}`, kind: 'lock', name: 'A way', full: 'A way opens' }
             : npcSpot(owner.id),
@@ -396,6 +396,7 @@ let roamFailed = false;
 let roamRegion = '';
 let roamSpots: Spot<Pane>[] = [];
 let roamSig = '';
+let roamNearSig: string | null = null;
 let stopKeys: (() => void) | null = null;
 
 function useRoam(): boolean {
@@ -454,7 +455,8 @@ function renderRoam(g: Game): string {
     </button>
     <div class="tide-gauge" role="img" aria-label="The Tide: ${state.pressure} of ${PRESSURE_MAX}">${cells}</div>
     <p class="tide-label">Tide ${state.pressure} of ${PRESSURE_MAX}</p>
-    <div class="joy" role="application" aria-label="Move: drag here, or use the arrow keys"><span class="knob"></span></div>
+    <div class="joy" aria-hidden="true"><span class="knob"></span></div>
+    <p class="sr-only">Arrow keys or W A S D to walk, Enter to act on what you stand by. The compass buttons walk you to each thing.</p>
     <section class="roam-acts" aria-live="polite" aria-label="What you can do here"></section>
     <nav class="compass" aria-label="Compass: tap a pane to walk there"></nav>
   </main>`;
@@ -465,7 +467,7 @@ function roamParty(g: Game): string {
     .map((m) => {
       const name = m.id === 'player' ? 'You' : (g.ctx.seed.npcs.find((n) => n.id === m.id)?.name.split(' ')[0] ?? m.id);
       const share = Math.max(0, Math.min(1, m.hp / m.maxHp));
-      return `<li class="${share < 0.35 ? 'low' : ''}"><span>${esc(name)} ${m.hp}</span><span class="bar" style="--fill:${share.toFixed(3)}"><span></span></span></li>`;
+      return `<li class="${share < 0.35 ? 'low' : ''}"><span>${esc(name)} · ${m.hp}/${m.maxHp}</span><span class="bar" style="--fill:${share.toFixed(3)}"><span></span></span></li>`;
     })
     .join('')}</ul>`;
 }
@@ -486,6 +488,7 @@ function mountRoam(g: Game): void {
   const village = layoutVillage(state.location, things);
   roamSpots = village.spots;
   roamSig = '';
+  roamNearSig = null;
   let arrive: { x: number; z: number } | undefined;
   if (roamRegion !== state.location) {
     const gate = village.spots.find((s) => s.id === `road-${roamRegion}`);
@@ -537,41 +540,55 @@ const SPOT_HEADINGS: Record<SpotKind, (s: Spot<Pane>) => string> = {
   rest: () => 'A lamp to rest by',
 };
 
-/** Redraws the action stack and compass when what the hero is near, or where things lie, changes. */
+/** The compass and name panes take the glass of the thing; amber stays on the lit act alone. */
+const NEEDLE_GLASS: Record<SpotKind, string> = { story: 'clear', enemy: 'ruby', person: 'violet', lock: 'cobalt', chest: 'sea', road: 'cobalt', rest: 'clear' };
+
+/**
+ * Redraws the compass when where things lie changes, and the action stack
+ * only when the thing you stand by changes, so focus and screen readers
+ * are not disturbed while you walk.
+ */
 function updateRoamHud(pos: { x: number; z: number }): void {
   const acts = app.querySelector<HTMLElement>('.roam-acts');
   const compass = app.querySelector<HTMLElement>('.compass');
   if (!acts || !compass) return;
   const near = nearestSpot(pos);
-  const shown = roamSpots
-    .filter((s) => s !== near)
-    .slice(0, COMPASS_SIZE)
-    .map((s) => ({ s, b: bearing(pos, s, NEAR) }));
+  const dist = (s: Spot<Pane>) => Math.hypot(s.x - pos.x, s.z - pos.z);
+  const others = roamSpots.filter((s) => s !== near).sort((p, q) => dist(p) - dist(q));
+  // The nearest things, but always one way out when there is one.
+  let picked = others.slice(0, COMPASS_SIZE);
+  const road = others.find((s) => s.kind === 'road');
+  if (road && !picked.includes(road)) picked = [...picked.slice(0, COMPASS_SIZE - 1), road];
+  const shown = picked.map((s) => ({ s, b: bearing(pos, s, NEAR) }));
   // Left to right as the camera sees them.
   const order = { left: 0, ahead: 1, here: 1, behind: 2, right: 3 } as const;
   shown.sort((p, q) => order[p.b] - order[q.b] || p.s.x - q.s.x);
-  const sig = `${near?.id ?? ''}|${shown.map((x) => `${x.s.id}:${x.b}`).join(',')}`;
-  if (sig === roamSig) return;
-  roamSig = sig;
-  if (near) {
-    const heading = SPOT_HEADINGS[near.kind](near);
-    acts.innerHTML = `<p class="pane glass-${near.choices[0]?.glass === 'amber' ? 'clear' : (near.choices[0]?.glass ?? 'clear')} lit acts-name">${esc(heading)}</p>
+
+  const nearSig = near?.id ?? '';
+  if (nearSig !== roamNearSig) {
+    roamNearSig = nearSig;
+    acts.innerHTML = near
+      ? `<p class="pane glass-${NEEDLE_GLASS[near.kind]} lit acts-name">${esc(SPOT_HEADINGS[near.kind](near))}</p>
       ${near.choices
         .map((p, i) =>
           i === 0
             ? `<button class="pane glass-amber lit act" data-h="${on(p.handler)}">${icon(p.icon)}<span class="act-text"><span class="act-title">${esc(p.title)}</span><span class="act-sub">${esc(p.sub)}</span></span></button>`
             : `<button class="pane glass-${p.glass === 'amber' ? 'clear' : p.glass} act more" data-h="${on(p.handler)}"><span class="act-text"><span class="act-title">${esc(p.title)}</span></span></button>`,
         )
-        .join('')}`;
-  } else {
-    acts.innerHTML = '';
+        .join('')}`
+      : '';
   }
+  const sig = shown.map((x) => `${x.s.id}:${x.b}`).join(',');
+  if (sig === roamSig) return;
+  roamSig = sig;
   compass.innerHTML = shown.length
-    ? shown.map(
-      ({ s, b }) =>
-        `<button class="pane glass-${s.kind === 'story' ? 'amber' : s.choices[0]?.glass === 'amber' ? 'clear' : (s.choices[0]?.glass ?? 'clear')} needle" data-h="${on(() => roamScene?.walkTo(s.id))}" aria-label="Walk to ${esc(SPOT_HEADINGS[s.kind](s))}${s.choices[0]?.at?.hint ? `, ${esc(s.choices[0].at.hint)}` : ''}, ${BEARING_WORDS[b]}">
-          <span class="needle-name">${esc(s.name)}</span><span class="needle-way">${s.choices[0]?.at?.hint ? `${esc(s.choices[0].at.hint)} · ` : ''}${BEARING_WORDS[b]}</span></button>`,
-      ).join('')
+    ? shown
+        .map(
+          ({ s, b }) =>
+            `<button class="pane glass-${NEEDLE_GLASS[s.kind]} needle" data-h="${on(() => roamScene?.walkTo(s.id))}" aria-label="Walk to ${esc(SPOT_HEADINGS[s.kind](s))}, ${BEARING_WORDS[b]}">
+          <span class="needle-name">${esc(s.name)}</span><span class="needle-way">${BEARING_WORDS[b]}</span></button>`,
+        )
+        .join('')
     : '<p class="compass-empty">Nothing else in sight</p>';
 }
 

@@ -17,9 +17,11 @@ const GLASS: Record<Glass, number> = {
   sea: 0x2a9a88,
   clear: 0x9fb3ad,
 };
+/** The story's own light in the world: candle-white, so amber stays on the lit act. */
+const STORY_LIGHT = 0xf1e4c4;
 
 export const KIND_GLASS = {
-  story: 'amber',
+  story: 'clear',
   enemy: 'ruby',
   person: 'violet',
   lock: 'cobalt',
@@ -160,9 +162,9 @@ export class RoamScene {
     this.water.userData.target = target;
     const sky = look.night ? 0x05070a : 0x0f1b1e;
     this.scene.background = new THREE.Color(sky);
-    this.scene.fog = new THREE.Fog(sky, look.night ? 12 : 26, look.night ? 40 : 70);
-    this.hemi.intensity = look.night ? 0.4 : 1.4;
-    this.sun.intensity = look.night ? 0.12 : 1.6;
+    this.scene.fog = new THREE.Fog(sky, look.night ? 8 : 26, look.night ? 34 : 70);
+    this.hemi.intensity = look.night ? 0.1 : 1.9;
+    this.sun.intensity = look.night ? 0.08 : 2.1;
     this.lantern.intensity = look.night ? 140 : 0;
     this.heroMat.emissiveIntensity = look.night ? 0.45 : 0.12;
   }
@@ -250,6 +252,10 @@ export class RoamScene {
     return new THREE.MeshStandardMaterial({ color: GLASS[glass], emissive: GLASS[glass], emissiveIntensity: glow, roughness: 0.4 });
   }
 
+  private lightMat(color: number, glow: number): THREE.MeshStandardMaterial {
+    return new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: glow, roughness: 0.4 });
+  }
+
   private figure(glass: Glass, glow: number, scale = 1): { group: THREE.Group; mats: THREE.MeshStandardMaterial[] } {
     const mat = this.glassMat(glass, glow);
     const g = new THREE.Group();
@@ -288,7 +294,7 @@ export class RoamScene {
       case 'story':
       case 'lock': {
         baseGlow = s.kind === 'story' ? 0.9 : 0.5;
-        const mat = this.glassMat(glass, baseGlow);
+        const mat = s.kind === 'story' ? this.lightMat(STORY_LIGHT, baseGlow) : this.glassMat(glass, baseGlow);
         const pane = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 0.12), mat);
         pane.position.y = 1.1;
         const lead = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.4, 0.08), new THREE.MeshStandardMaterial({ color: 0x050506 }));
@@ -323,7 +329,7 @@ export class RoamScene {
         break;
       }
       case 'rest': {
-        const mat = this.glassMat('amber', 0.6);
+        const mat = this.lightMat(STORY_LIGHT, 0.5);
         const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.8, 6), new THREE.MeshStandardMaterial({ color: 0x241f1b }));
         post.position.y = 0.9;
         const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.42, 0.34), mat);
@@ -335,7 +341,7 @@ export class RoamScene {
       }
     }
     // A floating shard of the same glass marks every thing from far off.
-    const shardMat = this.glassMat(glass, 0.9);
+    const shardMat = s.kind === 'story' ? this.lightMat(STORY_LIGHT, 0.9) : this.glassMat(glass, 0.9);
     const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), shardMat);
     shard.scale.y = 1.7;
     shard.position.y = s.kind === 'road' ? 4 : s.kind === 'story' || s.kind === 'lock' ? 3 : 2.7;

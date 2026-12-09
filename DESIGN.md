@@ -189,6 +189,8 @@ Near-black lead holding deep jewel glass; colour is assigned by meaning, and bri
 
 **The Lead Is the Border Rule.** Borders, dividers, outlines and rings are always Lead (#050506). No grey hairlines, no coloured borders, no gaps showing the page.
 
+**The Candle Not Lamp Rule.** In the 3D village, story doors and shards and the rest lamp burn candle-white (#f1e4c4), never amber; amber stays on the one lit act in the HUD.
+
 ## Typography
 
 **Display Font:** Grenze 600/700 (with Alegreya Sans, serif)
@@ -203,7 +205,7 @@ Near-black lead holding deep jewel glass; colour is assigned by meaning, and bri
 - **Group** (600, 1rem, 0.1em tracking, Smoke Ink): headings over groups of action panes ("The Story", "Here"), and the turn line in battle (600, 1.05rem).
 - **Body** (400, 1.0625rem, 1.45): narration and dialogue panes. Arch lines and the player's own words are italic.
 - **Action** (700, 1.0625rem, 1.2): action titles and skill names, with a 0.9rem Smoke Ink subline beneath.
-- **Label** (400, 0.82 to 0.95rem): HP figures, sublabels, hints, dock labels.
+- **Label** (400, 0.82 to 0.95rem): HP figures, sublabels, hints, dock labels; 0.86rem for the roam party row, Tide label and stack sublines.
 - **Tag** (700, 0.72rem, 0.06em, uppercase): the Clue and Boss tags.
 
 ### Named Rules
@@ -282,6 +284,17 @@ Glass you press: the main control.
 - **Toast:** a ruby pane with a 3px lead border, fixed above the bottom safe area.
 - **Busy:** a sea-glass banner centred at the top with the waiting message; the app beneath stops taking input and its actions dim to 0.7.
 
+### Free-roam HUD
+The village is a full-screen 3D scene (#stage, ground #0f1b1e); the window's panes sit over it as a HUD, 560px max and centred. Only buttons, the joystick and windows take pointer events; every other touch reaches the scene.
+- **Header:** a lead strip holding a lit cobalt title pane (Region in Grenze 1.55rem, Day or Night count, party row with 6px sea HP bars) and two 52px clear icon buttons. Text on the lit cobalt is Candle Ink, never Smoke Ink.
+- **Story line:** the newest narration as a clear pane (violet for a fresh clue) with a 3px lead border, clamped to three lines, filling like dawn when new; tap opens the log.
+- **Tide gauge:** ten leaded cells (22px by 300px) down the right edge, filling sea-green from the foot, with a lead-backed #9fe3d2 label.
+- **Joystick:** a 128px leaded roundel of clear glass with a 3px lead cross and grain; its 54px knob is a sea-glass boss that brightens when held.
+- **Action stack:** for the thing you stand by, its name as a lit pane in that thing's glass (Grenze 0.98rem uppercase), then the first act as the screen's one lit amber pane (58px), then the rest as 46px title-only panes in resting glass (amber falls back to clear).
+- **Compass:** a lead strip at the foot with needles for the four nearest things, left to right by bearing, each in its thing's glass (story and rest clear, enemy ruby, person violet, lock and road cobalt, chest sea) with name and bearing word. One road is always kept. With nothing near: "Nothing else in sight" in Smoke Ink.
+- **Talk sheet:** a conversation rises over the village as a sheet, transparent at the top and fading to lead between 26% and 60% of the height; the village stays live above it.
+- **The world:** markers glow in brighter in-world glass (violet #7a5aa8, sea #2a9a88, clear #9fb3ad; the rest at their lit values). The water rises with the Tide. The last third of each day is night: fog from 8 to 34 units, hemisphere light 0.1, a lantern round the hero, and markers that wake within 9 units. Houses between the camera and the hero thin to 0.28 opacity. Reduced motion stops bobbing and camera easing.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -293,6 +306,7 @@ Glass you press: the main control.
 - **Do** draw new icons as 24px SVG line drawings at 1.75 stroke with round caps and joins, set in a lead-ringed roundel.
 - **Do** keep touch targets at 44px or more, and 60px for main actions.
 - **Do** honour reduced motion: every animation and transition switches off.
+- **Do** keep one lit amber in free roam: only the first act of the stack for the thing you stand by.
 
 ### Don't:
 - **Don't** build blue box menus with white borders, or parchment and gold panels.
@@ -301,3 +315,5 @@ Glass you press: the main control.
 - **Don't** lift panes with outer drop shadows or round their corners beyond 1px.
 - **Don't** set prose, sentences or numbers in Grenze.
 - **Don't** let the Tide flood layer catch taps or sit under the glass.
+- **Don't** let HUD panes over the 3D scene catch touches unless they are controls.
+- **Don't** light story markers in the world amber; they burn candle-white.

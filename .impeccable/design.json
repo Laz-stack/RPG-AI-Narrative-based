@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T03:30:14.032760+00:00",
+  "generatedAt": "2026-12-09T07:04:35.457724+00:00",
   "title": "Design System: Hollowtide",
   "extensions": {
     "colorMeta": {
@@ -347,7 +347,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "HP figures, sublabels, hints, dock labels (0.82 to 0.95rem)."
+        "purpose": "HP figures, sublabels, hints, dock labels (0.82 to 0.95rem; 0.86rem in the roam party row, Tide label and stack sublines)."
       },
       "tag": {
         "displayName": "Tag",
@@ -498,6 +498,14 @@
       "description": "Grenze uppercase name with italic description, as it sits in the arch.",
       "html": "<div class=\"ds-arch\"><h1 class=\"ds-region\">Saltmere</h1><p class=\"ds-line\">A fishing village on stilts, half its lower streets already under water.</p></div>",
       "css": ".ds-arch{padding:40px 24px 18px;text-align:center;background:radial-gradient(28% 30% at 50% 24%,rgb(255 214 140 / .5),transparent 70%),radial-gradient(70% 90% at 40% 30%,#2a4486 0%,#152553 50%,#0b1430 100%);color:#f3ecde;border-radius:50% 50% 0 0 / 30% 30% 0 0;max-width:390px;} .ds-region{margin:0;font:700 2.2rem/1 Grenze,'Alegreya Sans',serif;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 2px 10px rgb(0 0 0 / .6);} .ds-line{margin:6px auto 0;max-width:34ch;font-style:italic;color:#c9bfac;font-family:'Alegreya Sans',sans-serif;text-shadow:0 1px 6px rgb(0 0 0 / .7);}"
+    },
+    {
+      "name": "Roam Joystick",
+      "kind": "custom",
+      "refersTo": "roundel",
+      "description": "The free-roam movement control: a leaded roundel of clear glass with a lead cross; the sea-glass boss brightens when held.",
+      "html": "<div class=\"ds-joy\" tabindex=\"0\"><span class=\"ds-knob\"></span></div>",
+      "css": ":host{--lead:#050506;--clear:#1b211f;--clear-lit:#2c3632;--sea:#0f403b;--sea-lit:#1d7366;} .ds-joy{width:128px;height:128px;border-radius:50%;border:3px solid var(--lead);background:linear-gradient(var(--lead),var(--lead)) center/3px 100% no-repeat,linear-gradient(var(--lead),var(--lead)) center/100% 3px no-repeat,radial-gradient(circle at 38% 32%,color-mix(in oklab,var(--clear-lit),white 10%),var(--clear) 62%,color-mix(in oklab,var(--clear),black 40%));display:grid;place-items:center;opacity:.92;touch-action:none;cursor:grab;} .ds-knob{width:54px;height:54px;border-radius:50%;border:3px solid var(--lead);background:radial-gradient(circle at 35% 30%,color-mix(in oklab,var(--sea-lit),white 18%),var(--sea) 75%);} .ds-joy:hover .ds-knob,.ds-joy:active .ds-knob{background:radial-gradient(circle at 35% 30%,#9fe3d2,var(--sea-lit) 70%);} .ds-joy:focus-visible{outline:2px solid #c58a1f;outline-offset:2px;}"
     }
   ],
   "narrative": {
@@ -524,6 +532,11 @@
       {
         "name": "The Lead Is the Border Rule",
         "body": "Borders, dividers, outlines and rings are always Lead (#050506). No grey hairlines, no coloured borders, no gaps showing the page.",
+        "section": "colors"
+      },
+      {
+        "name": "The Candle Not Lamp Rule",
+        "body": "In the 3D village, story doors and shards and the rest lamp burn candle-white (#f1e4c4), never amber; amber stays on the one lit act in the HUD.",
         "section": "colors"
       },
       {
@@ -555,7 +568,8 @@
       "**Do** set names and titles in Grenze uppercase with 0.06em tracking, and everything read in Alegreya Sans.",
       "**Do** draw new icons as 24px SVG line drawings at 1.75 stroke with round caps and joins, set in a lead-ringed roundel.",
       "**Do** keep touch targets at 44px or more, and 60px for main actions.",
-      "**Do** honour reduced motion: every animation and transition switches off."
+      "**Do** honour reduced motion: every animation and transition switches off.",
+      "**Do** keep one lit amber in free roam: only the first act of the stack for the thing you stand by."
     ],
     "donts": [
       "**Don't** build blue box menus with white borders, or parchment and gold panels.",
@@ -563,7 +577,9 @@
       "**Don't** put space between panes that shows the page; the gap is always lead.",
       "**Don't** lift panes with outer drop shadows or round their corners beyond 1px.",
       "**Don't** set prose, sentences or numbers in Grenze.",
-      "**Don't** let the Tide flood layer catch taps or sit under the glass."
+      "**Don't** let the Tide flood layer catch taps or sit under the glass.",
+      "**Don't** let HUD panes over the 3D scene catch touches unless they are controls.",
+      "**Don't** light story markers in the world amber; they burn candle-white."
     ]
   }
 }
