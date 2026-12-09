@@ -5,6 +5,7 @@ import { loadGenrePack } from '../engine/content/loader.js';
 import { ruleDirector, type Director } from '../engine/director/director.js';
 import { loadEventLibrary } from '../engine/director/events.js';
 import { levelFromBeats, scaledClassStats } from '../engine/combat/stats.js';
+import { simulatedChase } from '../engine/combat/policies.js';
 import { createRunSeed } from '../engine/seed/create.js';
 import type { RunSeed } from '../engine/runSeed.js';
 import { parseSeedCode } from '../engine/seedCode.js';
@@ -61,6 +62,8 @@ export interface RunSummary {
 export interface SimOptions {
   director?: Director;
   fightResolver?: FightResolver;
+  /** How good the simulated player is at chase taps (0 to 1). */
+  chaseSkill?: number;
   maxSteps?: number;
   /** Called after every step (for logging). */
   onStep?: (state: WorldState, label: string) => void;
@@ -102,6 +105,15 @@ export async function simulateRun(seedCodeOrCtx: string | EngineContext, style: 
       traces.push(...r.director);
       recoveries += r.recovered.length;
       opts.onStep?.(state, `fight ${result.outcome}`);
+      continue;
+    }
+    if (state.pendingChase) {
+      const passed = simulatedChase(opts.chaseSkill ?? 0.55, state.pendingChase, `${ctx.seed.seedCode}/${style}`);
+      const r = await step(ctx, state, { type: 'resolve-chase', passed }, opts.director ?? ruleDirector);
+      state = r.state;
+      traces.push(...r.director);
+      recoveries += r.recovered.length;
+      opts.onStep?.(state, `chase ${passed}/${state.pendingChase ? '?' : 'done'}`);
       continue;
     }
     const choice = bot.choose(ctx, state);

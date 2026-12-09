@@ -18,6 +18,7 @@ import {
   type PartyChoice,
 } from '../../src/engine/combat/battle.js';
 import { battleToFightResult } from '../../src/engine/combat/policies.js';
+import { ATTACK_WINDOW_MS, type TapResult, type Timing } from '../../src/engine/combat/timing.js';
 import type { AttackPattern } from '../../src/engine/content/schema.js';
 import type { EngineContext, FightResult } from '../../src/engine/world/actions.js';
 import type { WorldState } from '../../src/engine/world/state.js';
@@ -69,7 +70,11 @@ export function fightResult(b: Battle): FightResult {
 // Timing
 
 /** How long the light takes to travel the rose window to the strike mark. */
-export function travelMs(pattern: AttackPattern, strike: number): number {
+export function travelMs(pattern: AttackPattern, strike: number, timing: Timing): number {
+  return Math.round(baseTravel(pattern, strike) * timing.travelScale);
+}
+
+function baseTravel(pattern: AttackPattern, strike: number): number {
   switch (pattern.id) {
     case 'delayed-strike':
       return 1700;
@@ -89,18 +94,33 @@ export function feintAt(pattern: AttackPattern): number | null {
   return pattern.id === 'delayed-strike' ? 0.55 : null;
 }
 
-export function windowMs(pattern: AttackPattern, assist: boolean): number {
-  return Math.round(pattern.windowMs * (assist ? 1.6 : 1));
+/** Assist widens every window. */
+export const ASSIST = 1.6;
+
+/** The dodge window for one strike: the pattern's own window, narrowed as the Run goes on. */
+export function windowMs(pattern: AttackPattern, timing: Timing, assist: boolean): number {
+  return Math.round(pattern.windowMs * timing.windowScale * (assist ? ASSIST : 1));
 }
 
-/**
- * Judges a tap. `offset` is the tap time minus the moment the light reaches
- * the mark (negative = early). The middle third of the window is a parry.
- */
-export function judge(offset: number | null, window: number): DefenseResult {
-  if (offset === null) return 'hit';
-  const half = window / 2;
-  if (Math.abs(offset) <= half / 3) return 'parried';
-  if (Math.abs(offset) <= half) return 'dodged';
-  return 'hit';
+/** A perfect tap parries; a good one dodges; a miss is a hit. */
+export function defenseFrom(result: TapResult): DefenseResult {
+  return result === 'perfect' ? 'parried' : result === 'good' ? 'dodged' : 'hit';
+}
+
+/** The party's own strike. */
+export function strikeSpec(timing: Timing, assist: boolean): { travel: number; window: number; perfectShare: number } {
+  return {
+    travel: Math.round(1000 * timing.travelScale),
+    window: Math.round(ATTACK_WINDOW_MS * timing.windowScale * (assist ? ASSIST : 1)),
+    perfectShare: timing.perfectShare,
+  };
+}
+
+/** One step of a chase: quicker and tighter later in the Run. */
+export function chaseSpec(timing: Timing, assist: boolean, step: number): { travel: number; window: number; perfectShare: number } {
+  return {
+    travel: Math.round((1150 - step * 120) * timing.travelScale),
+    window: Math.round(300 * timing.windowScale * (assist ? ASSIST : 1)),
+    perfectShare: timing.perfectShare,
+  };
 }

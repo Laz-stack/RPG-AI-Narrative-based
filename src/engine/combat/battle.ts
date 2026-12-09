@@ -14,6 +14,7 @@ import { Rng } from '../rng.js';
 import type { RunSeed } from '../runSeed.js';
 import type { PendingFight, WorldState } from '../world/state.js';
 import { BOSS, enemyAttackScale, enemyScale, levelFromBeats, scaledClassStats } from './stats.js';
+import { CRIT_MULTIPLIER, timingFor, type TapResult, type Timing } from './timing.js';
 
 export type DefenseResult = 'hit' | 'dodged' | 'parried';
 
@@ -22,6 +23,8 @@ export interface DefenseRequest {
   attackerId: string;
   defenderId: string;
   strike: number;
+  /** How hard this strike is to time, from the story so far and the attacker. */
+  timing: Timing;
 }
 
 /** Supplies a Defense result for each strike of an enemy attack. */
@@ -51,8 +54,13 @@ export interface Combatant {
 }
 
 export type PartyChoice =
-  | { kind: 'skill'; actorId: string; skillId: string; targetId: string | null }
-  | { kind: 'flee'; actorId: string };
+  /**
+   * `strike` is the player's timing on a damaging skill: perfect is a
+   * critical hit, miss deals nothing. Left out (bots, companions) it is good.
+   */
+  | { kind: 'skill'; actorId: string; skillId: string; targetId: string | null; strike?: TapResult }
+  /** `escaped` is the outcome of the chase; left out, the old odds decide. */
+  | { kind: 'flee'; actorId: string; escaped?: boolean };
 
 export interface BattleLogEntry {
   round: number;
@@ -73,6 +81,11 @@ export interface Battle {
   parries: number;
   dodges: number;
   hits: number;
+  crits: number;
+  misses: number;
+  /** Story progress and depth when the Fight began; they set timing difficulty. */
+  beatsDone: number;
+  tier: number;
   log: BattleLogEntry[];
   rngKey: string;
   rngCount: number;
@@ -193,6 +206,10 @@ export function startBattle(
     parries: 0,
     dodges: 0,
     hits: 0,
+    crits: 0,
+    misses: 0,
+    beatsDone: state.beats.length,
+    tier: fight.tier,
     log: [],
     rngKey: `${state.seedCode}/battle/${fight.id}/${state.clock.minutes}`,
     rngCount: 0,
@@ -233,6 +250,18 @@ export function currentActor(b: Battle): Combatant | null {
   return currentActor(b);
 }
 
+/** Timing for strikes from `attacker`, or for the party's attacks on `target`. */
+export function timingAgainst(b: Battle, foe: Combatant): Timing {
+  return timingFor({ beatsDone: b.beatsDone, tier: b.tier, boss: foe.boss, speed: foe.speed });
+}
+
+/** Timing for the party's attack on a target (or the toughest foe, for area skills). */
+export function attackTiming(b: Battle, targetId: string | null): Timing {
+  const foes = living(b, 'enemy');
+  const target = foes.find((c) => c.id === targetId) ?? [...foes].sort((x, y) => Number(y.boss) - Number(x.boss) || y.speed - x.speed)[0];
+  return target ? timingAgainst(b, target) : timingFor({ beatsDone: b.beatsDone, tier: b.tier });
+}
+
 export function affordableSkills(c: Combatant): Skill[] {
   return c.skills.filter((s) => s.cost <= c.resource);
 }
@@ -266,7 +295,8 @@ export function partyAct(b: Battle, choice: PartyChoice): void {
   }
   if (choice.kind === 'flee') {
     if (b.decisive) throw new Error('There is no running from this Fight');
-    if (rngFor(b).chance(0.6)) {
+    const escaped = choice.escaped ?? rngFor(b).chance(0.6);
+    if (escaped) {
       b.outcome = 'fled';
       say(b, 'The party breaks away.');
       b.seconds += SECONDS.outro;
@@ -279,7 +309,7 @@ export function partyAct(b: Battle, choice: PartyChoice): void {
   const skill = actor.skills.find((s) => s.id === choice.skillId);
   if (!skill) throw new Error(`${actor.name} has no skill ${choice.skillId}`);
   if (skill.cost > actor.resource) throw new Error(`${actor.name} cannot afford ${skill.name}`);
-  useSkill(b, actor, skill, choice.targetId);
+  useSkill(b, actor, skill, choice.targetId, choice.strike);
   // A little resource back each turn, so skills come back into reach.
   actor.resource = Math.min(actor.maxResource, actor.resource + 1);
   endTurn(b, actor, SECONDS.partyTurn);
@@ -348,7 +378,7 @@ function strikeWithPattern(
   let landed = 0;
   for (let i = 0; i < pattern.strikes && target.hp > 0; i++) {
     b.seconds += SECONDS.strike;
-    const result = defend({ pattern, attackerId: attacker.id, defenderId: target.id, strike: i });
+    const result = defend({ pattern, attackerId: attacker.id, defenderId: target.id, strike: i, timing: timingAgainst(b, attacker) });
     if (result === 'parried') {
       b.parries += 1;
       const counter = Math.max(1, Math.round(target.attack * 0.5));
@@ -388,9 +418,18 @@ function damage(attacker: Combatant, target: Combatant, power: number, rng: Rng)
   return Math.max(1, Math.round(dealt));
 }
 
-function useSkill(b: Battle, actor: Combatant, skill: Skill, targetId: string | null): void {
+function useSkill(b: Battle, actor: Combatant, skill: Skill, targetId: string | null, strike?: TapResult): void {
   const rng = rngFor(b);
   actor.resource -= skill.cost;
+  const damaging = skill.effects.some((e) => e.kind === 'damage');
+  const timed = damaging && strike !== undefined ? strike : null;
+  if (timed === 'miss') {
+    b.misses += 1;
+    say(b, `${actor.name} uses ${skill.name}, but the blow goes wide.`);
+    checkEnd(b);
+    return;
+  }
+  if (timed === 'perfect') b.crits += 1;
   const foes = living(b, actor.side === 'party' ? 'enemy' : 'party');
   const friends = living(b, actor.side);
   let targets: Combatant[];
@@ -418,9 +457,9 @@ function useSkill(b: Battle, actor: Combatant, skill: Skill, targetId: string | 
       if (t.hp <= 0 && effect.kind !== 'heal') continue;
       switch (effect.kind) {
         case 'damage': {
-          const dealt = damage(actor, t, effect.power, rng);
+          const dealt = Math.round(damage(actor, t, effect.power, rng) * (timed === 'perfect' ? CRIT_MULTIPLIER : 1));
           t.hp = Math.max(0, t.hp - dealt);
-          parts.push(`${t.name} -${dealt}${t.hp === 0 ? ' (falls)' : ''}`);
+          parts.push(`${t.name} -${dealt}${timed === 'perfect' ? ' (critical)' : ''}${t.hp === 0 ? ' (falls)' : ''}`);
           break;
         }
         case 'heal': {

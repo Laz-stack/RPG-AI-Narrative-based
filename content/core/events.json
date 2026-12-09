@@ -742,5 +742,56 @@
     "immediate": false
    }
   ]
+ },
+ {
+  "id": "cutpurse",
+  "kind": "pressure",
+  "major": false,
+  "triggers": [
+   "region-entered"
+  ],
+  "weight": 0.8,
+  "when": {
+   "metric": "storyProgress",
+   "op": ">=",
+   "value": 0.1
+  },
+  "effects": [
+   {
+    "kind": "chase",
+    "stakes": "supplies"
+   }
+  ]
+ },
+ {
+  "id": "fleeing-witness",
+  "kind": "story",
+  "major": false,
+  "once": true,
+  "triggers": [
+   "region-entered",
+   "days-passed"
+  ],
+  "weight": 1.2,
+  "when": {
+   "all": [
+    {
+     "metric": "cluesKnown",
+     "op": "<",
+     "value": 4
+    },
+    {
+     "metric": "storyProgress",
+     "op": ">=",
+     "value": 0.25
+    }
+   ]
+  },
+  "effects": [
+   {
+    "kind": "chase",
+    "stakes": "clue"
+   }
+  ]
  }
 ]

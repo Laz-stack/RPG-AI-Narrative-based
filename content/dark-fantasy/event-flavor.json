@@ -25,5 +25,7 @@
   "npc-on-the-move": ["{npc} has left for {region}; nobody will say why.", "You hear that {npc} was seen heading to {region} before dawn."],
   "mourning": ["The coast mourns. {npc} stays close to you, quieter than before.", "There is no funeral for the drowned here. {npc} insists on one anyway."],
   "betrayal": ["{npc}'s face changes. You realise you never really knew them.", "{npc} looks at you for a long moment, and then they are gone."],
-  "threat-breaks": ["{clock} breaks over the sea wall. Nothing will be the same.", "The sea comes in, and this time it does not go back out."]
+  "threat-breaks": ["{clock} breaks over the sea wall. Nothing will be the same.", "The sea comes in, and this time it does not go back out."],
+  "cutpurse": ["A child in a gull-feather cloak cuts your pack strap in {region} and runs for the stilts.", "Someone snatches your supply bag off the pier at {region} and bolts."],
+  "fleeing-witness": ["A fisherman in {region} sees your face, goes white, and runs. He knows something.", "A woman watching you from a doorway in {region} turns and flees."]
 }

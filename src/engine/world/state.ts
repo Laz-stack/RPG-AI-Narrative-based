@@ -83,6 +83,29 @@ export interface PendingFight {
   regionId: string;
 }
 
+/** Why a chase started, and so what winning or losing it means. */
+export type ChaseOrigin =
+  /** Spotted sneaking past an Encounter: escape, or fight them. */
+  | { kind: 'encounter'; encounterId: string }
+  /** Spotted on a sneak or steal Route: escape and finish it, or fight. */
+  | { kind: 'route'; routeId: string }
+  /** An Event: someone runs with your supplies or a clue; catch them. */
+  | { kind: 'event'; eventId: string; stakes: 'supplies' | 'clue' };
+
+export interface PendingChase {
+  id: string;
+  /** Escaping pursuers, or pursuing someone. */
+  mode: 'escape' | 'pursue';
+  origin: ChaseOrigin;
+  /** Taps in the chase, and how many must land. */
+  steps: number;
+  need: number;
+  /** Story progress and depth when it began; they set timing difficulty. */
+  beatsDone: number;
+  tier: number;
+  regionId: string;
+}
+
 export interface RunLedger {
   approaches: Record<Approach, number>;
   fightsWon: number;
@@ -142,6 +165,8 @@ export interface WorldState {
   extraRoutes: ExtraRoute[];
   party: PartyMember[];
   pendingFight: PendingFight | null;
+  /** Optional so saves from before chases still load. */
+  pendingChase?: PendingChase | null;
   flags: string[];
   ledger: RunLedger;
   director: DirectorMemory;
@@ -209,6 +234,7 @@ export function startRun(seed: RunSeed, player: { hp: number; resource: number }
       },
     ],
     pendingFight: null,
+    pendingChase: null,
     flags: [],
     ledger: {
       approaches: { talk: 0, sneak: 0, steal: 0, read: 0, fight: 0 },

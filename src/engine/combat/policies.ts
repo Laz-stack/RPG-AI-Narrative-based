@@ -5,6 +5,8 @@
  */
 import { Rng } from '../rng.js';
 import type { FightResult } from '../world/actions.js';
+import type { PendingChase } from '../world/state.js';
+import { timingFor } from './timing.js';
 import type { Battle, Combatant, DefenseResolver, PartyChoice, PartyPolicy } from './battle.js';
 import { affordableSkills, battleMinutes, living } from './battle.js';
 
@@ -15,17 +17,28 @@ import { affordableSkills, battleMinutes, living } from './battle.js';
  */
 export function simulatedDefense(skill: number, opts: { assist?: boolean; key?: string } = {}): DefenseResolver {
   const rng = new Rng(`defense/${opts.key ?? 'default'}/${skill}/${opts.assist ? 'assist' : ''}`);
-  return ({ pattern }) => {
+  return ({ pattern, timing }) => {
     const effective = Math.min(1, skill + (opts.assist ? 0.3 : 0));
-    const success = effective * (1 - pattern.difficulty);
+    // Later strikes are harder: the window narrows and the perfect zone narrows faster.
+    const success = effective * (1 - pattern.difficulty) * timing.windowScale;
     const roll = rng.next();
-    if (roll < success * 0.35) return 'parried';
+    if (roll < success * 0.35 * (1 - 0.5 * timing.difficulty)) return 'parried';
     if (roll < success) return 'dodged';
     return 'hit';
   };
 }
 
 export const alwaysHit: DefenseResolver = () => 'hit';
+
+/** Simulated chase: how many taps a player of this timing skill lands. */
+export function simulatedChase(skill: number, chase: PendingChase, key: string): number {
+  const rng = new Rng(`chase/${key}/${chase.id}/${skill}`);
+  const timing = timingFor({ beatsDone: chase.beatsDone, tier: chase.tier });
+  const p = Math.min(0.95, 0.2 + skill * timing.windowScale);
+  let passed = 0;
+  for (let i = 0; i < chase.steps; i++) if (rng.chance(p)) passed += 1;
+  return passed;
+}
 
 /** A reasonable party member: heal when someone is low, area attacks on groups, big hits otherwise. */
 export const botPartyPolicy: PartyPolicy = (b: Battle, actor: Combatant): PartyChoice => {

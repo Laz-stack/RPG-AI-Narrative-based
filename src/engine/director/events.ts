@@ -43,6 +43,8 @@ export const EffectSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('npc-moves'), target: z.literal('random-alive') }),
   z.object({ kind: z.literal('betrayal') }),
   z.object({ kind: z.literal('set-flag'), flag: z.string() }),
+  /** Someone runs off with the party's supplies or a clue; the player gives chase. */
+  z.object({ kind: z.literal('chase'), stakes: z.enum(['supplies', 'clue']) }),
 ]);
 export type Effect = z.infer<typeof EffectSchema>;
 

@@ -457,3 +457,45 @@ body[data-busy] #app .actions { opacity: .7; transition: opacity .3s; }
   .window { max-width: 620px; padding-inline: 20px; }
   .arch { min-height: 210px; }
 }
+
+/* ------------------------------------------------------------------ chase */
+
+.chase { grid-template-rows: auto minmax(0, 1fr) auto; }
+.chase-head { padding: 14px 16px 16px; display: grid; gap: 6px; }
+.chase-lead { color: var(--ink-dim); text-wrap: pretty; }
+.chase-field {
+  display: grid;
+  align-content: center;
+  gap: 22px;
+  padding: 18px 12px;
+  touch-action: manipulation;
+  background:
+    radial-gradient(80% 60% at 50% 60%, rgb(45 82 166 / .18), transparent 70%),
+    linear-gradient(180deg, #0f1312, #161c1a);
+}
+.chase-prompt {
+  min-height: 2.4em;
+  text-align: center;
+  font: 700 1.35rem/1.15 var(--display);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  text-wrap: balance;
+}
+/* The path: a leaded strip of panes the light runs along; the last is the mark. */
+.path {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  padding: 3px;
+  background: var(--lead);
+  height: 84px;
+  clip-path: polygon(0 18%, 100% 0, 100% 100%, 0 82%);
+}
+.stone {
+  background: linear-gradient(180deg, #2b0d14, #16060a);
+  transition: background .06s linear;
+}
+.stone.on { background: radial-gradient(90% 120% at 50% 20%, #ffefc4, #e0a33a 55%, #8a5510); box-shadow: 0 0 10px rgb(255 200 110 / .5); }
+.stone.goal { outline: 2px solid #ffe6ad; outline-offset: -5px; }
+.lanterns { display: flex; justify-content: center; gap: 10px; }
+.lantern { width: 26px; height: 34px; border-radius: 13px 13px 2px 2px; border: 3px solid var(--lead); }

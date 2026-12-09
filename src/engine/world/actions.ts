@@ -24,7 +24,9 @@ import {
   PRESSURE_MAX,
   rememberForNpc,
   unavailableNpcs,
+  type ChaseOrigin,
   type FightSource,
+  type PendingChase,
   type PendingFight,
   type StoryTick,
   type WorldState,
@@ -53,6 +55,8 @@ export type Action =
   | { type: 'dismiss'; npcId: string }
   | { type: 'rest' }
   | { type: 'resolve-fight'; result: FightResult }
+  /** `passed` is how many of the chase's taps landed. */
+  | { type: 'resolve-chase'; passed: number }
   /** At the finale: settle the Run on one of the offered Endings. */
   | { type: 'choose-ending'; endingId: string };
 
@@ -132,7 +136,7 @@ function npcName(seed: RunSeed, id: string): string {
 export function availableActions(ctx: EngineContext, state: WorldState): ActionOption[] {
   const { seed } = ctx;
   if (state.status.kind !== 'playing') return [];
-  if (state.pendingFight) return []; // Resolve the Fight first.
+  if (state.pendingFight || state.pendingChase) return []; // Resolve the Fight or chase first.
   const options: ActionOption[] = [];
   const regionName = (id: string) => seed.regions.find((r) => r.id === id)!.name;
 
@@ -207,8 +211,11 @@ export function applyAction(ctx: EngineContext, prev: WorldState, action: Action
   }
   if (action.type === 'resolve-fight') {
     resolveFight(ctx, state, action.result, ticks);
+  } else if (action.type === 'resolve-chase') {
+    resolveChase(ctx, state, action.passed, ticks);
   } else {
     if (state.pendingFight) throw new Error('A Fight is in progress; resolve it first');
+    if (state.pendingChase) throw new Error('A chase is in progress; resolve it first');
     if (state.status.kind !== 'playing') throw new Error(`Cannot act during ${state.status.kind}`);
     const legal = availableActions(ctx, state).some((o) => sameAction(o.action, action));
     if (!legal) throw new Error(`Action not available now: ${JSON.stringify(action)}`);
@@ -350,11 +357,9 @@ function attemptRoute(ctx: EngineContext, state: WorldState, routeId: string, ti
   if (route.approach === 'sneak' || route.approach === 'steal') {
     const chance = 0.12 + 0.03 * state.pressure;
     if (runtimeRng(state, 'complication').chance(chance)) {
-      state.pendingFight = makeFight(ctx, state, { kind: 'complication', routeId }, region.id, {
-        size: enemyCountFor(state.party.length, runtimeRng(state, 'complication-size').int(-1, 0)),
-        tierBonus: 0,
-      });
-      addJournal(state, 'fight', `You are spotted while trying to ${lowerFirst(route.text)}.`);
+      // Spotted: run for it. Losing the chase means the Fight.
+      state.pendingChase = makeChase(ctx, state, 'escape', { kind: 'route', routeId }, region.id);
+      addJournal(state, 'fight', `You are spotted while trying to ${lowerFirst(route.text)}. Run!`);
       return;
     }
   }
@@ -462,8 +467,19 @@ function handleEncounter(
     addJournal(state, 'fight', approach === 'sneak' ? `You slip past the enemies at ${enc.spot}.` : `You talk your way past the enemies at ${enc.spot}.`);
     return;
   }
+  if (approach === 'sneak') {
+    // Seen: there is still a chance to outrun them.
+    addJournal(state, 'fight', `The enemies at ${enc.spot} see you. Run!`);
+    state.pendingChase = makeChase(ctx, state, 'escape', { kind: 'encounter', encounterId }, enc.regionId);
+    return;
+  }
   addJournal(state, 'fight', `It doesn't work. The enemies at ${enc.spot} attack.`);
-  state.pendingFight = {
+  state.pendingFight = encounterFight(state, encounterId);
+}
+
+function encounterFight(state: WorldState, encounterId: string): PendingFight {
+  const enc = state.encounters.find((e) => e.id === encounterId)!;
+  return {
     id: `fight-${state.ledger.fightsWon + state.ledger.fightsLost + 1}`,
     source: { kind: 'encounter', encounterId },
     enemyIds: [...enc.enemyIds],
@@ -473,6 +489,90 @@ function handleEncounter(
     decisive: false,
     regionId: enc.regionId,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Chases
+
+/** Taps in a chase and how many must land. */
+export const CHASE = { steps: 3, need: 2, minutes: 0.5 } as const;
+
+export function makeChase(ctx: EngineContext, state: WorldState, mode: PendingChase['mode'], origin: ChaseOrigin, regionId: string): PendingChase {
+  const region = ctx.seed.regions.find((r) => r.id === regionId)!;
+  return {
+    id: `chase-${state.clock.tick}-${state.journal.length}`,
+    mode,
+    origin,
+    steps: CHASE.steps,
+    need: CHASE.need,
+    beatsDone: state.beats.length,
+    tier: region.depth + (state.flags.includes('threat-broke') ? 1 : 0),
+    regionId,
+  };
+}
+
+function resolveChase(ctx: EngineContext, state: WorldState, passed: number, ticks: StoryTick[]): void {
+  const chase = state.pendingChase;
+  if (!chase) throw new Error('No chase to resolve');
+  if (!Number.isInteger(passed) || passed < 0 || passed > chase.steps) throw new Error(`Bad chase result ${passed}`);
+  state.pendingChase = null;
+  const won = passed >= chase.need;
+  advanceTime(state, CHASE.minutes, ticks);
+  const o = chase.origin;
+  switch (o.kind) {
+    case 'encounter': {
+      const enc = state.encounters.find((e) => e.id === o.encounterId)!;
+      if (won) {
+        enc.status = 'avoided';
+        state.ledger.fightsAvoided += 1;
+        state.ledger.approaches.sneak += 1;
+        addJournal(state, 'fight', `You outrun the enemies at ${enc.spot} and lose them.`);
+      } else {
+        addJournal(state, 'fight', `The enemies at ${enc.spot} run you down.`);
+        state.pendingFight = encounterFight(state, o.encounterId);
+      }
+      break;
+    }
+    case 'route': {
+      const found = findRoute(ctx.seed, state, o.routeId);
+      if (!found) break;
+      if (won) {
+        addJournal(state, 'story', 'You get away clean.');
+        completeRoute(ctx, state, o.routeId, found.route.approach, ticks);
+      } else {
+        addJournal(state, 'fight', 'They catch you before you are clear.');
+        state.pendingFight = makeFight(ctx, state, { kind: 'complication', routeId: o.routeId }, chase.regionId, {
+          size: enemyCountFor(state.party.length, runtimeRng(state, 'complication-size').int(-1, 0)),
+          tierBonus: 0,
+        });
+      }
+      break;
+    }
+    case 'event': {
+      if (o.stakes === 'supplies') {
+        if (won) {
+          for (const m of state.party) {
+            m.resource = clamp(Math.round(m.resource + m.maxResource * 0.5), 0, m.maxResource);
+            m.hp = clamp(Math.round(m.hp + m.maxHp * 0.15), 0, m.maxHp);
+          }
+          addJournal(state, 'story', 'You catch the thief and take back your supplies, with a little of theirs.');
+        } else {
+          for (const m of state.party) m.resource = clamp(Math.round(m.resource - m.maxResource * 0.3), 0, m.maxResource);
+          addJournal(state, 'story', 'The thief is gone into the stilts, and your supplies with them.');
+        }
+      } else {
+        const unknown = ctx.seed.truth.clueFactIds.filter((f) => !state.knownFacts.includes(f));
+        if (won && unknown.length) {
+          state.knownFacts.push(unknown[0]!);
+          addJournal(state, 'story', 'You corner them at last. Out of breath, they tell you what they saw.');
+          addJournal(state, 'clue', ctx.seed.facts.find((f) => f.id === unknown[0])!.text);
+        } else {
+          addJournal(state, 'story', 'They are faster than you. Whatever they knew is gone with them.');
+        }
+      }
+      break;
+    }
+  }
 }
 
 export function makeFight(

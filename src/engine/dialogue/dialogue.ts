@@ -101,7 +101,7 @@ function revealable(fact: Fact | undefined): boolean {
 
 /** Key NPCs the player can talk to now: alive, not turned, and here or in the party. */
 export function talkableNpcs(ctx: EngineContext, state: WorldState): KeyNpc[] {
-  if (state.status.kind !== 'playing' || state.pendingFight) return [];
+  if (state.status.kind !== 'playing' || state.pendingFight || state.pendingChase) return [];
   return ctx.seed.npcs.filter((n) => {
     const s = state.npcs[n.id];
     return s && s.alive && !s.betrayed && (s.inParty || s.regionId === state.location);

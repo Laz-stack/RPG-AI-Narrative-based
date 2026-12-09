@@ -170,6 +170,10 @@ export function applyDirectorPlan(input: DirectorInput, candidates: Candidate[],
       rejected.push({ eventId: pick.eventId, why: 'only one major Event per tick' });
       continue;
     }
+    if ((state.pendingFight || state.pendingChase) && c.event.effects.some((e) => e.kind === 'chase')) {
+      rejected.push({ eventId: pick.eventId, why: 'something is already happening' });
+      continue;
+    }
     if (state.pendingFight && c.event.effects.some((e) => e.kind === 'spawn-encounter' && e.immediate)) {
       rejected.push({ eventId: pick.eventId, why: 'a Fight is already starting' });
       continue;

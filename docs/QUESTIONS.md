@@ -57,3 +57,10 @@ Things the spec did not settle. For each I picked the safest option and kept goi
 33. **CORS.** Some providers refuse calls from a web page (no CORS headers). "Test connection" says so when that happens. If the chosen provider blocks it, the next step is a tiny proxy (for example a Cloudflare Worker) holding the key.
 34. **Timing difficulty.** The tap window is the Attack pattern's `windowMs` (x1.6 with Assist in Settings). Parry is the middle third. Touch latency on Android varies; tell me if it feels unfair and I'll add a calibration step.
 35. **One save slot.** Starting a new Run replaces the saved one. Multiple slots can come later.
+
+## M9
+
+36. **How much harder it gets.** Difficulty runs 0 to 0.8: +0.07 per completed Beat, +0.05 per Region depth, +0.15 for a boss, up to +0.06 for quick enemies. At the last boss the tap window is about 65% of the first fights' and the perfect zone about 60% of that. Tell me if the end feels too tight or still too easy; the numbers are in one place (`timingFor`).
+37. **Misses are total.** A missed strike does no damage and its stun or weaken does not land either. Heals, guards and other non-damaging skills are never timed. You also time your companions' strikes, since you pick their skills.
+38. **Chases replace dice.** Sneaking past enemies used to be one roll; now a failed roll gives you a chase to escape. That makes sneaking a little stronger for a skilled player (simulated sneaky Runs avoid about 5.7 Fights instead of 3.9). Talking your way past still fails straight into a Fight.
+39. **Not yet a chase:** pursuing an NPC who betrays you, or a timed escape from the finale. Easy to add as more chase origins if you want them.

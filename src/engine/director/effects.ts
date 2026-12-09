@@ -5,7 +5,7 @@
  */
 import { enemyCountFor } from '../combat/stats.js';
 import type { Route } from '../runSeed.js';
-import { currentBeat, makeFight, runtimeRng } from '../world/actions.js';
+import { currentBeat, makeChase, makeFight, runtimeRng } from '../world/actions.js';
 import { effectiveSeed, finalReachableNow } from '../world/progress.js';
 import {
   addJournal,
@@ -68,6 +68,13 @@ export function applyEffects(input: DirectorInput, event: EventDef): StoryTick[]
         s.trust = clamp(s.trust + effect.delta, -3, 5);
         rememberForNpc(state, npc.id, `${event.id.replace(/-/g, ' ')}`);
         names.npc ??= npc.name;
+        break;
+      }
+
+      case 'chase': {
+        if (state.pendingFight || state.pendingChase) break;
+        if (effect.stakes === 'clue' && seed.truth.clueFactIds.every((f) => state.knownFacts.includes(f))) break;
+        state.pendingChase = makeChase(ctx, state, 'pursue', { kind: 'event', eventId: event.id, stakes: effect.stakes }, state.location);
         break;
       }
 

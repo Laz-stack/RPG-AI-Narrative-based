@@ -1,12 +1,14 @@
 import './styles.css';
-import { affordableSkills, combatant, currentActor, living, validTargets, type Battle, type DefenseRequest, type DefenseResult } from '../../src/engine/combat/battle.js';
+import { affordableSkills, attackTiming, combatant, currentActor, living, validTargets, type Battle, type DefenseRequest, type DefenseResult, type PartyChoice } from '../../src/engine/combat/battle.js';
+import { timingFor, type TapResult } from '../../src/engine/combat/timing.js';
 import type { Skill } from '../../src/engine/content/schema.js';
 import { talkableNpcs, talkOptions, type TalkRequest } from '../../src/engine/dialogue/dialogue.js';
 import { composeEpilogue, finaleOptions, loadEndings } from '../../src/engine/endings.js';
 import { allRoutesNow, availableActions, type Action } from '../../src/engine/world/actions.js';
 import { computeMetrics } from '../../src/engine/world/conditions.js';
 import { PRESSURE_MAX, type JournalEntry } from '../../src/engine/world/state.js';
-import { beginBattle, enemyTurn, feintAt, fightResult, isPartyTurn, judge, playerChoice, travelMs, windowMs } from './battle.js';
+import { beginBattle, chaseSpec, defenseFrom, enemyTurn, feintAt, fightResult, isPartyTurn, playerChoice, strikeSpec, travelMs, windowMs } from './battle.js';
+import { buzz, timedTap } from './tap.js';
 import { clearSave, Game, hasSave, loadSettings, saveSettings, testConnection, type Settings } from './game.js';
 import { ICONS, type IconName } from './icons.js';
 
@@ -18,6 +20,7 @@ type Screen =
   | { kind: 'world' }
   | { kind: 'talk'; npcId: string; lines: { who: 'you' | 'them'; text: string }[] }
   | { kind: 'battle' }
+  | { kind: 'chase' }
   | { kind: 'finale' }
   | { kind: 'epilogue' }
   | { kind: 'log'; tab: 'journal' | 'clues' | 'people' }
@@ -25,7 +28,7 @@ type Screen =
 
 interface BattleUi {
   b: Battle;
-  phase: 'choose' | 'target' | 'enemy' | 'over';
+  phase: 'choose' | 'target' | 'enemy' | 'strike' | 'run' | 'over';
   skillId?: string;
   /** Text in the rose window's centre. */
   centre: string;
@@ -40,6 +43,17 @@ let settings: Settings = loadSettings();
 let game: Game | null = null;
 let screen: Screen = { kind: 'title' };
 let battle: BattleUi | null = null;
+let chase: ChaseUi | null = null;
+
+interface ChaseUi {
+  results: TapResult[];
+  /** The obstacle for the current step. */
+  prompt: string;
+  phase: 'ready' | 'running' | 'done';
+  verdict: string;
+  /** 0..1 progress of the light along the path. */
+  light: number;
+}
 let busy = false;
 /** Journal length the player has already seen; newer entries are lit. */
 let seenJournal = 0;
@@ -106,6 +120,12 @@ function settle(): void {
   if (!game) return go({ kind: 'title' });
   const st = game.state;
   if (st.status.kind === 'ended') return go({ kind: 'epilogue' });
+  if (st.pendingChase) {
+    chase = { results: [], prompt: '', phase: 'ready', verdict: '', light: 0 };
+    go({ kind: 'chase' });
+    void runChase();
+    return;
+  }
   if (st.pendingFight) {
     battle = { b: beginBattle(game.ctx, st), phase: 'choose', centre: '', centreTone: 'calm', light: null, tapArmed: false };
     go({ kind: 'battle' });
@@ -419,13 +439,13 @@ async function say(req: TalkRequest, label: string): Promise<void> {
 const PETALS = 12;
 
 function roseSvg(ui: BattleUi): string {
-  const lit = ui.light === null ? -1 : Math.floor(ui.light * PETALS);
+  const lit = ui.light === null ? 0 : Math.floor(ui.light * PETALS);
   const petals = Array.from({ length: PETALS }, (_, i) => {
     // Petal 0 sits at the bottom; the light climbs both sides to the mark at the top.
     const side = i % 2 === 0 ? 1 : -1;
     const step = Math.floor(i / 2) + 1;
     const angle = 180 - side * step * (180 / (PETALS / 2 + 1));
-    const on = i <= lit;
+    const on = i < lit;
     return `<path class="petal${on ? ' on' : ''}" d="M0 -30 C9 -38 9 -58 0 -66 C-9 -58 -9 -38 0 -30z" transform="rotate(${angle.toFixed(1)})"/>`;
   }).join('');
   return `<svg class="rose" viewBox="-80 -80 160 160" aria-hidden="true">
@@ -477,8 +497,9 @@ function renderBattle(g: Game, ui: BattleUi): string {
         ui.skillId = undefined;
         render();
       })}">${ICONS.back}<span>Choose another skill</span></button>`;
-  } else if (ui.phase === 'enemy') {
-    commands = `<button class="pane glass-amber lit tap-zone" data-tap aria-label="Tap to dodge or parry">Tap as the light reaches the mark</button>`;
+  } else if (ui.phase === 'enemy' || ui.phase === 'strike' || ui.phase === 'run') {
+    const label = { enemy: 'Tap as the light reaches the mark', strike: 'Strike as the light reaches the mark', run: 'Tap to keep your footing' }[ui.phase];
+    commands = `<button class="pane glass-amber lit tap-zone" data-tap aria-label="${label}">${label}</button>`;
   } else if (ui.phase === 'over') {
     const words = { won: 'The way is clear.', lost: 'You fall.', fled: 'You broke away.', ongoing: '' }[b.outcome];
     commands = `<p class="turn">${words}</p><button class="pane glass-amber lit act" data-h="${on(() => endBattle())}">${icon('story')}<span class="act-text"><span class="act-title">Go on</span></span></button>`;
@@ -514,7 +535,7 @@ function chooseSkill(s: Skill): void {
   const actor = currentActor(battle.b)!;
   const targets = validTargets(battle.b, actor, s);
   if (s.target === 'enemy' || s.target === 'ally') {
-    if (targets.length === 1) return commit({ kind: 'skill', actorId: actor.id, skillId: s.id, targetId: targets[0]!.id });
+    if (targets.length === 1) return void commit({ kind: 'skill', actorId: actor.id, skillId: s.id, targetId: targets[0]!.id });
     battle.phase = 'target';
     battle.skillId = s.id;
     return render();
@@ -533,14 +554,73 @@ function chooseFlee(): void {
   commit({ kind: 'flee', actorId: currentActor(battle.b)!.id });
 }
 
-function commit(choice: Parameters<typeof playerChoice>[1]): void {
+/** Timed choices first: a damaging skill needs a strike, fleeing needs a short chase. */
+async function commit(choice: PartyChoice): Promise<void> {
   if (!battle) return;
-  playerChoice(battle.b, choice);
-  battle.skillId = undefined;
-  battle.phase = 'choose';
-  battle.centre = '';
-  battle.centreTone = 'calm';
+  const ui = battle;
+  if (choice.kind === 'skill') {
+    const actor = combatant(ui.b, choice.actorId);
+    const skillId = choice.skillId;
+    const skill = actor.skills.find((x) => x.id === skillId)!;
+    if (skill.effects.some((e) => e.kind === 'damage')) choice = { ...choice, strike: await playerStrike(ui, skill, choice.targetId) };
+    else {
+      ui.centre = '';
+      ui.centreTone = 'calm';
+    }
+  } else {
+    choice = { ...choice, escaped: await breakAway(ui) };
+  }
+  playerChoice(ui.b, choice);
+  ui.skillId = undefined;
+  ui.phase = 'choose';
+  ui.light = null;
   void advanceBattle();
+}
+
+function paintPetals(p: number): void {
+  const lit = Math.floor(p * PETALS);
+  document.querySelectorAll('.petal').forEach((el, i) => el.classList.toggle('on', i < lit));
+}
+
+/** The party's strike: perfect is a critical hit, late or early misses. */
+async function playerStrike(ui: BattleUi, skill: Skill, targetId: string | null): Promise<TapResult> {
+  ui.phase = 'strike';
+  ui.skillId = undefined;
+  ui.centre = `${skill.name}. Strike on the mark.`;
+  ui.centreTone = 'calm';
+  ui.light = 0;
+  render();
+  const out = await timedTap({ ...strikeSpec(attackTiming(ui.b, targetId), settings.assist), lead: 450, paint: paintPetals });
+  ui.light = 1;
+  ui.centre = out.result === 'perfect' ? 'Critical!' : out.result === 'good' ? 'Clean hit' : !out.tapped ? 'Missed' : out.early ? 'Too early: missed' : 'Too late: missed';
+  ui.centreTone = out.result === 'perfect' ? 'parried' : out.result === 'good' ? 'dodged' : 'hit';
+  render();
+  buzz(out.result);
+  await sleep(600);
+  return out.result;
+}
+
+/** Fleeing: three quick steps; land two to get away. */
+async function breakAway(ui: BattleUi): Promise<boolean> {
+  ui.phase = 'run';
+  const timing = timingFor({ beatsDone: ui.b.beatsDone, tier: ui.b.tier });
+  let passed = 0;
+  for (let i = 0; i < 3; i++) {
+    ui.centre = `Break away: step ${i + 1} of 3`;
+    ui.centreTone = 'threat';
+    ui.light = 0;
+    render();
+    const out = await timedTap({ ...chaseSpec(timing, settings.assist, i), lead: i === 0 ? 500 : 200, paint: paintPetals });
+    if (out.result !== 'miss') passed += 1;
+    ui.light = 1;
+    ui.centre = out.result === 'miss' ? 'Stumble' : 'Clear';
+    ui.centreTone = out.result === 'miss' ? 'hit' : 'dodged';
+    render();
+    buzz(out.result);
+    await sleep(380);
+    if (passed >= 2 || i - passed >= 1) break;
+  }
+  return passed >= 2;
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -569,70 +649,113 @@ async function advanceBattle(): Promise<void> {
 }
 
 /** One strike: the light climbs the rose; the player taps as it reaches the mark. */
-function defend(ui: BattleUi, req: DefenseRequest, index: number): Promise<DefenseResult> {
+async function defend(ui: BattleUi, req: DefenseRequest, index: number): Promise<DefenseResult> {
   const attacker = combatant(ui.b, req.attackerId);
   const target = combatant(ui.b, req.defenderId);
-  const travel = travelMs(req.pattern, req.strike);
-  const feint = feintAt(req.pattern);
-  const window = windowMs(req.pattern, settings.assist);
   const who = target.id === 'player' ? 'you' : target.name.replace(/ \(.*\)$/, '');
   ui.centre = req.strike === 0 ? `${attacker.name}: ${req.pattern.telegraph}. It comes for ${who}.` : 'Again!';
   ui.centreTone = 'threat';
   ui.phase = 'enemy';
   ui.light = 0;
   render();
-
-  return new Promise((resolve) => {
-    const lead = index === 0 && req.strike === 0 ? 700 : 250;
-    let start = 0;
-    let tapAt: number | null = null;
-    let done = false;
-    const progress = (t: number) => {
-      if (feint === null) return Math.min(1, t / travel);
-      const a = travel * 0.4;
-      const hold = travel * 0.27;
-      if (t < a) return (t / a) * feint;
-      if (t < a + hold) return feint;
-      return Math.min(1, feint + ((t - a - hold) / (travel - a - hold)) * (1 - feint));
-    };
-    const finish = () => {
-      if (done) return;
-      done = true;
-      cleanup();
-      const result = judge(tapAt === null ? null : tapAt - (start + travel), window);
-      ui.light = 1;
-      ui.centre = result === 'parried' ? 'Parried, and you strike back' : result === 'dodged' ? 'Dodged' : tapAt === null ? 'Hit' : tapAt < start + travel ? 'Too early: hit' : 'Too late: hit';
-      ui.centreTone = result;
-      render();
-      if (navigator.vibrate) navigator.vibrate(result === 'hit' ? [40, 30, 60] : result === 'parried' ? 25 : 10);
-      setTimeout(() => resolve(result), 650);
-    };
-    const onTap = (e: Event) => {
-      if (done || !(e.target as HTMLElement).closest('[data-tap]')) return;
-      e.preventDefault();
-      if (tapAt === null && start) {
-        tapAt = performance.now();
-        finish();
-      }
-    };
-    const cleanup = () => document.removeEventListener('pointerdown', onTap);
-    document.addEventListener('pointerdown', onTap);
-    let lastLit = -1;
-    const frame = (now: number) => {
-      if (done) return;
-      if (!start) start = now;
-      const t = now - start;
-      const p = progress(t);
-      const litNow = Math.floor(p * PETALS);
-      if (litNow !== lastLit) {
-        lastLit = litNow;
-        document.querySelectorAll('.petal').forEach((el, i) => el.classList.toggle('on', i <= litNow));
-      }
-      if (t > travel + window / 2) return finish();
-      requestAnimationFrame(frame);
-    };
-    setTimeout(() => requestAnimationFrame(frame), lead);
+  const out = await timedTap({
+    travel: travelMs(req.pattern, req.strike, req.timing),
+    window: windowMs(req.pattern, req.timing, settings.assist),
+    perfectShare: req.timing.perfectShare,
+    feint: feintAt(req.pattern),
+    lead: index === 0 && req.strike === 0 ? 700 : 250,
+    paint: paintPetals,
   });
+  const result = defenseFrom(out.result);
+  ui.light = 1;
+  ui.centre = result === 'parried' ? 'Parried, and you strike back' : result === 'dodged' ? 'Dodged' : !out.tapped ? 'Hit' : out.early ? 'Too early: hit' : 'Too late: hit';
+  ui.centreTone = result;
+  render();
+  buzz(out.result);
+  await sleep(650);
+  return result;
+}
+
+// ---------------------------------------------------------------------------
+// Chases: three steps along a row of panes; land two.
+
+const PATH_PANES = 10;
+
+const OBSTACLES = {
+  escape: ['Vault the net racks', 'Duck under the drying lines', 'Leap the gap between the stilts', 'Slide down the slick ramp', 'Shoulder through the fish market', 'Jump the broken stair'],
+  pursue: ['Keep them in sight', 'Cut through the alley', 'Leap the gap between the stilts', 'Grab for their collar', 'Vault the net racks', 'Take the rooftops'],
+} as const;
+
+function renderChase(g: Game, ui: ChaseUi): string {
+  const c = g.state.pendingChase;
+  const escape = c?.mode !== 'pursue';
+  const lit = Math.floor(ui.light * PATH_PANES);
+  const lead = g.state.journal.filter((e) => e.kind !== 'system').slice(-1)[0]?.text ?? '';
+  const lanterns = Array.from({ length: c?.steps ?? 3 }, (_, i) => {
+    const r = ui.results[i];
+    const state = r === undefined ? 'wait' : r === 'miss' ? 'fail' : 'pass';
+    return `<span class="lantern pane ${state === 'pass' ? 'glass-sea lit' : state === 'fail' ? 'glass-ruby lit' : 'glass-clear'}" aria-label="Step ${i + 1}: ${state}"></span>`;
+  }).join('');
+  let commands = '';
+  if (ui.phase === 'done') {
+    commands = `<p class="turn">${esc(ui.verdict)}</p><button class="pane glass-amber lit act" data-h="${on(() => endChase())}">${icon('story')}<span class="act-text"><span class="act-title">Go on</span></span></button>`;
+  } else {
+    commands = `<button class="pane glass-amber lit tap-zone" data-tap aria-label="Tap as the light reaches the mark">Tap as the light reaches the mark</button>`;
+  }
+  return `
+  <main class="window chase">
+    <header class="pane glass-${escape ? 'ruby' : 'violet'} chase-head">
+      <h1 class="screen-title">${escape ? 'Run!' : 'After them!'}</h1>
+      <p class="chase-lead">${esc(lead)}</p>
+    </header>
+    <section class="chase-field" data-tap>
+      <p class="chase-prompt" aria-live="assertive">${esc(ui.prompt)}</p>
+      <div class="path" aria-hidden="true">${Array.from({ length: PATH_PANES }, (_, i) => `<span class="stone${i < lit ? ' on' : ''}${i === PATH_PANES - 1 ? ' goal' : ''}"></span>`).join('')}</div>
+      <div class="lanterns">${lanterns}</div>
+    </section>
+    <section class="commands">${commands}</section>
+  </main>`;
+}
+
+function paintPath(p: number): void {
+  const lit = Math.floor(p * PATH_PANES);
+  document.querySelectorAll('.stone').forEach((el, i) => el.classList.toggle('on', i < lit));
+}
+
+async function runChase(): Promise<void> {
+  if (!game || !chase) return;
+  const ui = chase;
+  const c = game.state.pendingChase!;
+  const timing = timingFor({ beatsDone: c.beatsDone, tier: c.tier });
+  const pool = [...OBSTACLES[c.mode]];
+  ui.phase = 'running';
+  for (let i = 0; i < c.steps; i++) {
+    ui.prompt = pool.splice((c.id.length + i * 7) % pool.length, 1)[0]!;
+    ui.light = 0;
+    render();
+    const out = await timedTap({ ...chaseSpec(timing, settings.assist, i), lead: i === 0 ? 1100 : 350, paint: paintPath });
+    ui.results.push(out.result);
+    ui.light = 1;
+    ui.prompt = out.result === 'miss' ? (out.early ? 'Too early: you stumble' : 'You stumble') : out.result === 'perfect' ? 'Perfect' : 'Clear';
+    render();
+    buzz(out.result);
+    await sleep(500);
+    const passed = ui.results.filter((r) => r !== 'miss').length;
+    const failed = ui.results.length - passed;
+    if (passed >= c.need || failed > c.steps - c.need) break;
+  }
+  const won = ui.results.filter((r) => r !== 'miss').length >= c.need;
+  ui.phase = 'done';
+  ui.prompt = '';
+  ui.verdict = c.mode === 'escape' ? (won ? 'You get away.' : 'They catch you.') : won ? 'You catch them.' : 'They get away.';
+  render();
+}
+
+async function endChase(): Promise<void> {
+  if (!chase) return;
+  const passed = chase.results.filter((r) => r !== 'miss').length;
+  chase = null;
+  await doAction({ type: 'resolve-chase', passed });
 }
 
 async function endBattle(): Promise<void> {
@@ -756,8 +879,8 @@ function renderSettings(s: Extract<Screen, { kind: 'settings' }>): string {
     <form class="story scroll-all settings-form" data-settings-form>
       ${inRun ? `<p class="entry pane glass-clear">Seed <strong class="mono">${esc(game!.seedCode)}</strong>. Your Run saves itself after every step.</p>` : ''}
       <fieldset class="pane glass-clear">
-        <legend>Fights</legend>
-        <label class="check"><input type="checkbox" name="assist" ${settings.assist ? 'checked' : ''}><span>Wider timing for dodge and parry</span></label>
+        <legend>Timing</legend>
+        <label class="check"><input type="checkbox" name="assist" ${settings.assist ? 'checked' : ''}><span>Wider timing for every tap: dodge, parry, strike and chase</span></label>
       </fieldset>
       <fieldset class="pane glass-clear">
         <legend>Your AI model</legend>
@@ -849,6 +972,9 @@ function render(): void {
       break;
     case 'talk':
       html = game ? renderTalk(game, screen) : '';
+      break;
+    case 'chase':
+      html = game && chase ? renderChase(game, chase) : '';
       break;
     case 'battle':
       html = game && battle ? renderBattle(game, battle) : '';
