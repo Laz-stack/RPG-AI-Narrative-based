@@ -25,5 +25,5 @@ Plan: `docs/PLAN-step1-console-prototype.md`. Open design questions found while 
 
 1. In the GitHub repo: Settings → Pages → Build and deployment → Source: **GitHub Actions**.
 2. The workflow deploys on pushes to `main` and to `claude/serene-dirac-evvnug`. For the branch, allow it under Settings → Environments → github-pages → Deployment branches (or merge to `main`).
-3. Open `https://laz-stack.github.io/rpg-ai-narrative-based/` on the phone. Add it to the home screen for a full-screen window.
+3. Open `https://laz-stack.github.io/RPG-AI-Narrative-based/` on the phone. Add it to the home screen for a full-screen window.
 4. Optional AI: Menu → Settings, paste base URL, model and key, then "Test connection". Without one, the rules tell the story.
