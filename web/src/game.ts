@@ -30,11 +30,14 @@ export interface Settings {
   ai: AiSettingsLocal;
   /** Wider dodge and parry windows. */
   assist: boolean;
+  /** Walk a 3D village, or read the classic window of panes. */
+  view: 'roam' | 'classic';
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   ai: { baseUrl: '', model: '', apiKey: '', jsonMode: true, useForDirector: true, useForDialogue: true, useForFlavor: true },
   assist: false,
+  view: 'roam',
 };
 
 export function loadSettings(): Settings {

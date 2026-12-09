@@ -64,3 +64,10 @@ Things the spec did not settle. For each I picked the safest option and kept goi
 37. **Misses are total.** A missed strike does no damage and its stun or weaken does not land either. Heals, guards and other non-damaging skills are never timed. You also time your companions' strikes, since you pick their skills.
 38. **Chases replace dice.** Sneaking past enemies used to be one roll; now a failed roll gives you a chase to escape. That makes sneaking a little stronger for a skilled player (simulated sneaky Runs avoid about 5.7 Fights instead of 3.9). Talking your way past still fails straight into a Fight.
 39. **Not yet a chase:** pursuing an NPC who betrays you, or a timed escape from the finale. Easy to add as more chase origins if you want them.
+
+## M10
+
+40. **Night is only a look.** The engine has no time of day; the client calls the last third of each in-game day (minutes 4 to 6 of 6) night and darkens the village. Nothing plays differently at night yet. If you want night to matter (more sneaking, different events), that is an engine change.
+41. **One village shape for every Region.** All Regions share the same walkways and houses; what changes is where things stand (from the Region id) and what is there. Distinct shapes per Region kind (harbor, chapel, marsh) are the next step for the 3D side.
+42. **Greybox art.** Shapes only: no models, textures or animation yet. The hero, people and enemies are simple glass figures.
+43. **Bundle size.** three.js makes the page about 0.8 MB of script (about 200 KB gzipped). It loads once and is cached; if first load on mobile data feels slow I'll load the 3D part only when the world opens.

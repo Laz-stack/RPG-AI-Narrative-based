@@ -6,11 +6,14 @@ import { talkableNpcs, talkOptions, type TalkRequest } from '../../src/engine/di
 import { composeEpilogue, finaleOptions, loadEndings } from '../../src/engine/endings.js';
 import { allRoutesNow, availableActions, type Action } from '../../src/engine/world/actions.js';
 import { computeMetrics } from '../../src/engine/world/conditions.js';
-import { PRESSURE_MAX, type JournalEntry } from '../../src/engine/world/state.js';
+import { MINUTES_PER_DAY, PRESSURE_MAX, type JournalEntry } from '../../src/engine/world/state.js';
 import { beginBattle, chaseSpec, defenseFrom, enemyTurn, feintAt, fightResult, isPartyTurn, playerChoice, strikeSpec, travelMs, windowMs } from './battle.js';
 import { buzz, timedTap } from './tap.js';
 import { clearSave, Game, hasSave, loadSettings, saveSettings, testConnection, type Settings } from './game.js';
 import { ICONS, type IconName } from './icons.js';
+import { joystick } from './roam/joystick.js';
+import { bearing, isNight, layoutVillage, type Spot, type SpotKind } from './roam/layout.js';
+import { RoamScene } from './roam/scene.js';
 
 // ---------------------------------------------------------------------------
 // App state
@@ -221,6 +224,14 @@ interface Pane {
   glass: 'amber' | 'cobalt' | 'ruby' | 'violet' | 'sea' | 'clear';
   lit?: boolean;
   handler: () => void;
+  /** Where it stands in the 3D village. */
+  at?: { id: string; kind: SpotKind; name: string; full: string; hint?: string };
+}
+
+function npcSpot(id: string): NonNullable<Pane['at']> {
+  const npc = game!.ctx.seed.npcs.find((n) => n.id === id);
+  const name = npc?.name ?? 'Someone';
+  return { id: `npc-${id}`, kind: 'person', name: name.split(' ')[0]!, full: name };
 }
 
 function worldPanes(g: Game): { heading: string; panes: Pane[] }[] {
@@ -238,7 +249,7 @@ function worldPanes(g: Game): { heading: string; panes: Pane[] }[] {
       panes: encounter.map((o) => {
         const a = o.action as Extract<Action, { type: 'encounter' }>;
         const words: [string, string] = ({ fight: ['Fight them', 'Steel decides it'], sneak: ['Slip past', 'Unseen, if luck holds'], talk: ['Talk your way past', 'Words, if they listen'] } as const satisfies Record<string, readonly [string, string]>)[a.approach] as [string, string];
-        return { icon: a.approach, title: words[0], sub: `${words[1]} · ${names.join(', ')}`, glass: a.approach === 'fight' ? 'ruby' : 'cobalt', lit: a.approach === 'fight', handler: () => doAction(a) } satisfies Pane;
+        return { icon: a.approach, title: words[0], sub: `${words[1]} · ${names.join(', ')}`, glass: a.approach === 'fight' ? 'ruby' : 'cobalt', lit: a.approach === 'fight', handler: () => doAction(a), at: { id: `enemies-${enc.id}`, kind: 'enemy', name: 'Danger', full: `Enemies at ${enc.spot}` } } satisfies Pane;
       }),
     });
   }
@@ -258,6 +269,12 @@ function worldPanes(g: Game): { heading: string; panes: Pane[] }[] {
       sub: `${ownerLabel} · ${APPROACH_WORDS[route.approach] ?? route.approach}`,
       glass: owner.kind === 'beat' ? 'clear' : owner.kind === 'lock' ? 'cobalt' : 'violet',
       handler: () => doAction(a),
+      at:
+        owner.kind === 'beat'
+          ? { id: `route-${route.id}`, kind: 'story', name: route.finale ? 'The end' : 'Story', full: route.finale ? 'The end' : 'The story', hint: APPROACH_WORDS[route.approach] }
+          : owner.kind === 'lock'
+            ? { id: `route-${route.id}`, kind: 'lock', name: 'A way', full: 'A way opens' }
+            : npcSpot(owner.id),
     };
     (owner.kind === 'beat' ? story : side).push(pane);
   }
@@ -270,20 +287,20 @@ function worldPanes(g: Game): { heading: string; panes: Pane[] }[] {
     if (o.action.type === 'chest') {
       const a = o.action;
       const item = ctx.seed.items.find((i) => i.id === a.itemId)!;
-      here.push({ icon: 'chest', title: `Search the ${item.spot}`, sub: `Something is hidden here`, glass: 'sea', handler: () => doAction(a) });
+      here.push({ icon: 'chest', title: `Search the ${item.spot}`, sub: `Something is hidden here`, glass: 'sea', handler: () => doAction(a), at: { id: `chest-${a.itemId}`, kind: 'chest', name: 'Hidden', full: cap(item.spot) } });
     }
     if (o.action.type === 'recruit') {
       const a = o.action;
       const npc = ctx.seed.npcs.find((n) => n.id === a.npcId)!;
       const cls = ctx.pack.classes.find((c) => c.id === npc.classId);
-      here.push({ icon: 'recruit', title: `Ask ${npc.name} to join you`, sub: `${cls?.name ?? 'Companion'} · fights at your side`, glass: 'violet', handler: () => doAction(a) });
+      here.push({ icon: 'recruit', title: `Ask ${npc.name} to join you`, sub: `${cls?.name ?? 'Companion'} · fights at your side`, glass: 'violet', handler: () => doAction(a), at: npcSpot(npc.id) });
     }
   }
   if (!encounter.length) {
     for (const npc of talkableNpcs(ctx, state)) {
       const s = state.npcs[npc.id]!;
       if (s.inParty) continue;
-      here.push({ icon: 'person', title: `Speak with ${npc.name}`, sub: `${cap(npc.occupation)} · ${moodWords(s.trust, s.fear)}`, glass: 'violet', handler: () => go({ kind: 'talk', npcId: npc.id, lines: [] }) });
+      here.push({ icon: 'person', title: `Speak with ${npc.name}`, sub: `${cap(npc.occupation)} · ${moodWords(s.trust, s.fear)}`, glass: 'violet', handler: () => go({ kind: 'talk', npcId: npc.id, lines: [] }), at: npcSpot(npc.id) });
     }
   }
   if (here.length) groups.push({ heading: 'Here', panes: here });
@@ -294,10 +311,10 @@ function worldPanes(g: Game): { heading: string; panes: Pane[] }[] {
     const a = o.action;
     const region = ctx.seed.regions.find((r) => r.id === a.regionId)!;
     const visited = state.visitedRegions.includes(region.id);
-    roads.push({ icon: 'travel', title: region.name, sub: visited ? 'You have been here' : 'Not yet walked', glass: 'cobalt', handler: () => doAction(a) });
+    roads.push({ icon: 'travel', title: region.name, sub: visited ? 'You have been here' : 'Not yet walked', glass: 'cobalt', handler: () => doAction(a), at: { id: `road-${region.id}`, kind: 'road', name: region.name, full: region.name } });
   }
   const rest = options.find((o) => o.action.type === 'rest');
-  if (rest) roads.push({ icon: 'rest', title: 'Rest until morning', sub: 'Heals everyone · a day passes · the Tide rises', glass: 'clear', handler: () => doAction(rest.action) });
+  if (rest) roads.push({ icon: 'rest', title: 'Rest until morning', sub: 'Heals everyone · a day passes · the Tide rises', glass: 'clear', handler: () => doAction(rest.action), at: { id: 'rest', kind: 'rest', name: 'Rest', full: 'A lamp to rest by' } });
   if (roads.length) groups.push({ heading: encounter.length ? 'Or turn back' : 'Roads', panes: roads });
   return groups;
 }
@@ -362,6 +379,209 @@ function renderWorld(g: Game): string {
     ${dock()}
   </main>`;
 }
+
+
+// ---------------------------------------------------------------------------
+// The world in 3D: a stilt village to walk, with the window's panes as a HUD
+
+/** How close the hero must stand to act on a thing. */
+const NEAR = 2.6;
+const COMPASS_SIZE = 4;
+const KIND_ORDER: Record<SpotKind, number> = { story: 0, enemy: 1, person: 2, lock: 3, chest: 4, road: 5, rest: 6 };
+const BEARING_WORDS = { here: 'here', ahead: 'ahead', left: 'left', right: 'right', behind: 'behind' } as const;
+
+let roamScene: RoamScene | null = null;
+let roamFailed = false;
+/** The Region the village was last drawn for, to arrive at the right gate. */
+let roamRegion = '';
+let roamSpots: Spot<Pane>[] = [];
+let roamSig = '';
+let stopKeys: (() => void) | null = null;
+
+function useRoam(): boolean {
+  return settings.view === 'roam' && !roamFailed && RoamScene.supported();
+}
+
+function stage(): HTMLElement {
+  let el = document.getElementById('stage');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'stage';
+    el.innerHTML = '<canvas aria-hidden="true"></canvas>';
+    document.body.prepend(el);
+  }
+  return el;
+}
+
+/** Groups the world's panes by the thing they belong to, in order of importance. */
+function roamThings(g: Game): { id: string; kind: SpotKind; name: string; choices: Pane[] }[] {
+  const byId = new Map<string, { id: string; kind: SpotKind; name: string; full: string; choices: Pane[] }>();
+  for (const group of worldPanes(g)) {
+    for (const p of group.panes) {
+      if (!p.at) continue;
+      const t = byId.get(p.at.id) ?? { ...p.at, choices: [] };
+      t.choices.push(p);
+      byId.set(p.at.id, t);
+    }
+  }
+  // With a person, speaking comes first; favors and asking them along follow.
+  for (const t of byId.values()) if (t.kind === 'person') t.choices.sort((a, b) => Number(b.icon === 'person') - Number(a.icon === 'person'));
+  return [...byId.values()].sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
+}
+
+function renderRoam(g: Game): string {
+  const { ctx, state } = g;
+  const region = ctx.seed.regions.find((r) => r.id === state.location)!;
+  const night = isNight(state.clock.minutes, MINUTES_PER_DAY);
+  const entries = state.journal.map((e, idx) => ({ e, idx })).filter(({ e }) => e.kind !== 'system');
+  const latest = entries[entries.length - 1];
+  const fresh = !!latest && latest.idx >= seenJournal;
+  const line = fresh ? latest.e.text : (g.flavor.regions[region.id] ?? region.description);
+  const cells = Array.from({ length: PRESSURE_MAX }, (_, i) => `<span${PRESSURE_MAX - i <= state.pressure ? ' class="risen"' : ''}></span>`).join('');
+  return `
+  <main class="roam" aria-label="${esc(region.name)}">
+    <header class="roam-head">
+      <div class="pane glass-cobalt lit roam-title">
+        <h1 class="region">${esc(region.name)}</h1>
+        <p class="roam-when">${night ? 'Night' : 'Day'} ${state.clock.day}</p>
+        ${roamParty(g)}
+      </div>
+      <button class="pane glass-clear roam-btn" aria-label="Log" data-h="${on(() => go({ kind: 'log', tab: 'journal' }))}">${ICONS.log}</button>
+      <button class="pane glass-clear roam-btn" aria-label="Menu" data-h="${on(() => go({ kind: 'settings', back: screen }))}">${ICONS.menu}</button>
+    </header>
+    <button class="pane glass-${fresh && latest?.e.kind === 'clue' ? 'violet' : 'clear'} roam-story${fresh ? ' fresh' : ''}" aria-live="polite" data-h="${on(() => go({ kind: 'log', tab: 'journal' }))}">
+      <span>${esc(line)}</span>
+    </button>
+    <div class="tide-gauge" role="img" aria-label="The Tide: ${state.pressure} of ${PRESSURE_MAX}">${cells}</div>
+    <p class="tide-label">Tide ${state.pressure} of ${PRESSURE_MAX}</p>
+    <div class="joy" role="application" aria-label="Move: drag here, or use the arrow keys"><span class="knob"></span></div>
+    <section class="roam-acts" aria-live="polite" aria-label="What you can do here"></section>
+    <nav class="compass" aria-label="Compass: tap a pane to walk there"></nav>
+  </main>`;
+}
+
+function roamParty(g: Game): string {
+  return `<ul class="roam-party" aria-label="Party">${g.state.party
+    .map((m) => {
+      const name = m.id === 'player' ? 'You' : (g.ctx.seed.npcs.find((n) => n.id === m.id)?.name.split(' ')[0] ?? m.id);
+      const share = Math.max(0, Math.min(1, m.hp / m.maxHp));
+      return `<li class="${share < 0.35 ? 'low' : ''}"><span>${esc(name)} ${m.hp}</span><span class="bar" style="--fill:${share.toFixed(3)}"><span></span></span></li>`;
+    })
+    .join('')}</ul>`;
+}
+
+/** Puts the village on the stage and wires the HUD to it. Called after each render of the world. */
+function mountRoam(g: Game): void {
+  const host = stage();
+  try {
+    roamScene ??= new RoamScene(host.querySelector('canvas')!);
+  } catch (err) {
+    console.error(err);
+    roamFailed = true;
+    return render();
+  }
+  const sc = roamScene;
+  const { state } = g;
+  const things = roamThings(g);
+  const village = layoutVillage(state.location, things);
+  roamSpots = village.spots;
+  roamSig = '';
+  let arrive: { x: number; z: number } | undefined;
+  if (roamRegion !== state.location) {
+    const gate = village.spots.find((s) => s.id === `road-${roamRegion}`);
+    // Step in from the gate you came through, toward the main boardwalk.
+    if (gate) arrive = { x: gate.x - Math.sign(gate.x) * 2.2, z: gate.walk === 0 ? gate.z - Math.sign(gate.z + 18) * 2.2 : gate.z };
+    roamRegion = state.location;
+  }
+  sc.onMove = (pos) => updateRoamHud(pos);
+  sc.onArrive = () => app.querySelector<HTMLElement>('.roam-acts .lit.act')?.focus({ preventScroll: true });
+  sc.setVillage(state.location, village, { tide: state.pressure / PRESSURE_MAX, night: isNight(state.clock.minutes, MINUTES_PER_DAY) }, arrive);
+  sc.start();
+  const joy = app.querySelector<HTMLElement>('.joy')!;
+  stopKeys?.();
+  stopKeys = joystick(joy, joy.querySelector('.knob')!, (x, z) => sc.setInput(x, z));
+  host.onclick = (e) => {
+    if (busy) return;
+    const id = sc.spotAt(e.clientX, e.clientY);
+    if (id) sc.walkTo(id);
+  };
+}
+
+function unmountRoam(): void {
+  roamScene?.stop();
+  roamScene?.setInput(0, 0);
+  stopKeys?.();
+  stopKeys = null;
+}
+
+function nearestSpot(pos: { x: number; z: number }): Spot<Pane> | null {
+  let best: Spot<Pane> | null = null;
+  let bestD = NEAR;
+  for (const s of roamSpots) {
+    const d = Math.hypot(s.x - pos.x, s.z - pos.z);
+    if (d <= bestD) {
+      best = s;
+      bestD = d;
+    }
+  }
+  return best;
+}
+
+const SPOT_HEADINGS: Record<SpotKind, (s: Spot<Pane>) => string> = {
+  story: (s) => s.choices[0]?.at?.full ?? 'The story',
+  enemy: (s) => s.choices[0]?.at?.full ?? 'Enemies',
+  person: (s) => s.choices[0]?.at?.full ?? s.name,
+  lock: () => 'A way opens',
+  chest: (s) => s.choices[0]?.at?.full ?? 'Something hidden',
+  road: (s) => `Road to ${s.name}`,
+  rest: () => 'A lamp to rest by',
+};
+
+/** Redraws the action stack and compass when what the hero is near, or where things lie, changes. */
+function updateRoamHud(pos: { x: number; z: number }): void {
+  const acts = app.querySelector<HTMLElement>('.roam-acts');
+  const compass = app.querySelector<HTMLElement>('.compass');
+  if (!acts || !compass) return;
+  const near = nearestSpot(pos);
+  const shown = roamSpots
+    .filter((s) => s !== near)
+    .slice(0, COMPASS_SIZE)
+    .map((s) => ({ s, b: bearing(pos, s, NEAR) }));
+  // Left to right as the camera sees them.
+  const order = { left: 0, ahead: 1, here: 1, behind: 2, right: 3 } as const;
+  shown.sort((p, q) => order[p.b] - order[q.b] || p.s.x - q.s.x);
+  const sig = `${near?.id ?? ''}|${shown.map((x) => `${x.s.id}:${x.b}`).join(',')}`;
+  if (sig === roamSig) return;
+  roamSig = sig;
+  if (near) {
+    const heading = SPOT_HEADINGS[near.kind](near);
+    acts.innerHTML = `<p class="pane glass-${near.choices[0]?.glass === 'amber' ? 'clear' : (near.choices[0]?.glass ?? 'clear')} lit acts-name">${esc(heading)}</p>
+      ${near.choices
+        .map((p, i) =>
+          i === 0
+            ? `<button class="pane glass-amber lit act" data-h="${on(p.handler)}">${icon(p.icon)}<span class="act-text"><span class="act-title">${esc(p.title)}</span><span class="act-sub">${esc(p.sub)}</span></span></button>`
+            : `<button class="pane glass-${p.glass === 'amber' ? 'clear' : p.glass} act more" data-h="${on(p.handler)}"><span class="act-text"><span class="act-title">${esc(p.title)}</span></span></button>`,
+        )
+        .join('')}`;
+  } else {
+    acts.innerHTML = '';
+  }
+  compass.innerHTML = shown.length
+    ? shown.map(
+      ({ s, b }) =>
+        `<button class="pane glass-${s.kind === 'story' ? 'amber' : s.choices[0]?.glass === 'amber' ? 'clear' : (s.choices[0]?.glass ?? 'clear')} needle" data-h="${on(() => roamScene?.walkTo(s.id))}" aria-label="Walk to ${esc(SPOT_HEADINGS[s.kind](s))}${s.choices[0]?.at?.hint ? `, ${esc(s.choices[0].at.hint)}` : ''}, ${BEARING_WORDS[b]}">
+          <span class="needle-name">${esc(s.name)}</span><span class="needle-way">${s.choices[0]?.at?.hint ? `${esc(s.choices[0].at.hint)} · ` : ''}${BEARING_WORDS[b]}</span></button>`,
+      ).join('')
+    : '<p class="compass-empty">Nothing else in sight</p>';
+}
+
+// Enter or E acts on the thing the hero stands at.
+window.addEventListener('keydown', (e) => {
+  if (screen.kind !== 'world' || !useRoam() || busy) return;
+  if ((e.key === 'Enter' || e.code === 'KeyE') && !(e.target as HTMLElement).closest('button, input')) {
+    app.querySelector<HTMLElement>('.roam-acts .lit.act')?.click();
+  }
+});
 
 function dock(): string {
   return `<footer class="dock">
@@ -883,6 +1103,12 @@ function renderSettings(s: Extract<Screen, { kind: 'settings' }>): string {
         <label class="check"><input type="checkbox" name="assist" ${settings.assist ? 'checked' : ''}><span>Wider timing for every tap: dodge, parry, strike and chase</span></label>
       </fieldset>
       <fieldset class="pane glass-clear">
+        <legend>The world</legend>
+        <label class="check"><input type="radio" name="view" value="roam" ${settings.view === 'roam' ? 'checked' : ''}><span>Walk the village in 3D</span></label>
+        <label class="check"><input type="radio" name="view" value="classic" ${settings.view === 'classic' ? 'checked' : ''}><span>Read it as a window of panes</span></label>
+        ${RoamScene.supported() ? '' : '<p class="hint">This browser cannot draw 3D, so the window of panes is shown.</p>'}
+      </fieldset>
+      <fieldset class="pane glass-clear">
         <legend>Your AI model</legend>
         <p class="hint">Optional. Any provider with an OpenAI-style chat API. The key stays in this browser and is sent only to the address below. Without it, the rules and written lines tell the story.</p>
         <label class="field"><span>API address</span><input name="baseUrl" value="${esc(a.baseUrl)}" placeholder="https://api.deepseek.com/v1" inputmode="url" autocomplete="off" spellcheck="false"></label>
@@ -912,6 +1138,7 @@ function readSettingsForm(): Settings {
   const str = (k: string) => String(f.get(k) ?? '').trim();
   return {
     assist: f.get('assist') === 'on',
+    view: f.get('view') === 'classic' ? 'classic' : 'roam',
     ai: {
       baseUrl: str('baseUrl'),
       model: str('model'),
@@ -968,7 +1195,7 @@ function render(): void {
       html = renderTitle(screen);
       break;
     case 'world':
-      html = game ? renderWorld(game) : renderTitle({ kind: 'title' });
+      html = game ? (useRoam() ? renderRoam(game) : renderWorld(game)) : renderTitle({ kind: 'title' });
       break;
     case 'talk':
       html = game ? renderTalk(game, screen) : '';
@@ -994,6 +1221,13 @@ function render(): void {
   }
   app.innerHTML = html;
   app.dataset.screen = screen.kind;
+  // The village stays on the stage under the world and under a conversation.
+  const roam = !!game && useRoam() && (screen.kind === 'world' || screen.kind === 'talk');
+  if (roam) document.body.dataset.view = 'roam';
+  else delete document.body.dataset.view;
+  if (roam && screen.kind === 'world') mountRoam(game!);
+  else if (!roam || screen.kind === 'talk') unmountRoam();
+  if (roam && screen.kind === 'talk') roamScene?.start();
   for (const el of app.querySelectorAll<HTMLElement>('[data-scroll-end]')) el.scrollTop = el.scrollHeight;
   if (screen.kind === 'world' || screen.kind === 'talk') app.querySelector<HTMLElement>('.actions')?.scrollTo({ top: 0 });
 }
