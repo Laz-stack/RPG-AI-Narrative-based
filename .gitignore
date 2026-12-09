@@ -3,3 +3,5 @@ saves/
 reports/
 .env
 ai-settings.json
+dist-web/
+.impeccable/reference/

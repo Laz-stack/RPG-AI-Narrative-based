@@ -50,3 +50,10 @@ Things the spec did not settle. For each I picked the safest option and kept goi
 29. **One retry, then fall back.** A bad reply is sent back once with the reason; a second failure uses the rules or a pre-written line. Transport failures (timeouts, 5xx) get the same single retry. Timeout is 20 seconds per call; the slow fake profile shows a p95 near 7 seconds, which would feel slow on a phone for NPC lines. Consider a cheaper, faster model for dialogue.
 30. **JSON mode** (`response_format: json_object`) is on by default; turn it off per model with `"jsonMode": false` if a provider rejects it. Replies wrapped in prose or code fences are still accepted.
 31. **Seed flavor is checked for leaks too**, against every hidden fact, and the twist about a drowned rival was reworded ("came back with salt-white eyes") so the leak filter can recognize it.
+
+## M8
+
+32. **The key lives in the browser.** It is stored in localStorage on that device and sent only to the provider's base URL. Anyone with the phone can read it; use a key with a low spending limit.
+33. **CORS.** Some providers refuse calls from a web page (no CORS headers). "Test connection" says so when that happens. If the chosen provider blocks it, the next step is a tiny proxy (for example a Cloudflare Worker) holding the key.
+34. **Timing difficulty.** The tap window is the Attack pattern's `windowMs` (x1.6 with Assist in Settings). Parry is the middle third. Touch latency on Android varies; tell me if it feels unfair and I'll add a calibration step.
+35. **One save slot.** Starting a new Run replaces the saved one. Multiple slots can come later.

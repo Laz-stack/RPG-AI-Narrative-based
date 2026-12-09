@@ -12,7 +12,10 @@
     "play": "tsx src/cli/play.ts",
     "sim": "tsx tools/simulate-runs.ts",
     "combat-bot": "tsx tools/combat-bot.ts",
-    "harness": "tsx tools/model-harness.ts"
+    "harness": "tsx tools/model-harness.ts",
+    "web:dev": "vite --config web/vite.config.ts",
+    "web:build": "vite build --config web/vite.config.ts",
+    "web:preview": "vite preview --config web/vite.config.ts"
   },
   "engines": {
     "node": ">=20"
@@ -21,6 +24,7 @@
     "@types/node": "^26.6.11",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   },
   "dependencies": {

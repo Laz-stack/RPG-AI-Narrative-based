@@ -412,7 +412,7 @@ export function completeRoute(
     const clue = ctx.seed.facts.find((f) => f.id === beat.revealsFactId)!;
     addJournal(state, 'clue', clue.text);
   }
-  addJournal(state, 'story', `${beat.title}: done (${route.text}).`);
+  addJournal(state, 'story', `${beat.title}: done.`);
   rescaleParty(ctx, state);
   ticks.push({ kind: 'beat-complete', subject: beat.id });
   if (beat.final) {
