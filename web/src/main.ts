@@ -236,12 +236,13 @@ function worldPanes(g: Game): { heading: string; panes: Pane[] }[] {
       icon: owner.kind === 'beat' ? (route.approach as IconName) : owner.kind === 'lock' ? 'lock' : 'favor',
       title: cap(route.text),
       sub: `${ownerLabel} · ${APPROACH_WORDS[route.approach] ?? route.approach}`,
-      glass: owner.kind === 'beat' ? 'amber' : owner.kind === 'lock' ? 'cobalt' : 'violet',
+      glass: owner.kind === 'beat' ? 'clear' : owner.kind === 'lock' ? 'cobalt' : 'violet',
       handler: () => doAction(a),
     };
     (owner.kind === 'beat' ? story : side).push(pane);
   }
-  if (story[0]) story[0].lit = true;
+  // Amber is the lamp: only the one primary action carries it.
+  if (story[0]) Object.assign(story[0], { lit: true, glass: 'amber' as const });
   if (story.length) groups.push({ heading: 'The story', panes: story });
 
   const here: Pane[] = [...side];
@@ -321,10 +322,10 @@ function renderWorld(g: Game): string {
   const recent = entries.slice(-Math.max(3, Math.min(6, freshCount)));
   const groups = worldPanes(g);
   return `
-  <main class="window world">
-    <header class="arch" style="--tide:${tide.toFixed(2)}">
+  <main class="window world" style="--tide:${tide.toFixed(2)}">
+    ${flood()}
+    <header class="arch">
       ${archSvg()}
-      ${water()}
       <div class="arch-text">
         <h1 class="region">${esc(region.name)}</h1>
         <p class="arch-line">${esc(line)}</p>
@@ -348,6 +349,10 @@ function dock(): string {
     <button class="pane glass-clear dock-btn" data-h="${on(() => go({ kind: 'log', tab: 'people' }))}">${ICONS.person}<span>People</span></button>
     <button class="pane glass-clear dock-btn" data-h="${on(() => go({ kind: 'settings', back: screen }))}">${ICONS.menu}<span>Menu</span></button>
   </footer>`;
+}
+
+function flood(): string {
+  return '<div class="flood" aria-hidden="true"></div>';
 }
 
 function water(): string {
@@ -424,10 +429,17 @@ function roseSvg(ui: BattleUi): string {
     return `<path class="petal${on ? ' on' : ''}" d="M0 -30 C9 -38 9 -58 0 -66 C-9 -58 -9 -38 0 -30z" transform="rotate(${angle.toFixed(1)})"/>`;
   }).join('');
   return `<svg class="rose" viewBox="-80 -80 160 160" aria-hidden="true">
+    <defs>
+      <radialGradient id="petal-off" gradientUnits="userSpaceOnUse" cx="0" cy="-36" r="34"><stop offset="0" stop-color="#4a1622"/><stop offset=".7" stop-color="#2b0d14"/><stop offset="1" stop-color="#16060a"/></radialGradient>
+      <radialGradient id="petal-on" gradientUnits="userSpaceOnUse" cx="0" cy="-62" r="36"><stop offset="0" stop-color="#ffefc4"/><stop offset=".45" stop-color="#e0a33a"/><stop offset="1" stop-color="#8a5510"/></radialGradient>
+      <radialGradient id="eye-dark" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#2a3140"/><stop offset="1" stop-color="#0c0e13"/></radialGradient>
+      <filter id="rose-noise"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0"/></filter>
+    </defs>
     <circle r="76" class="rose-rim"/>
     ${petals}
     <path class="mark" d="M0 -78 L6 -70 L0 -66 L-6 -70z"/>
     <circle r="27" class="rose-eye tone-${ui.centreTone}"/>
+    <circle r="72" class="rose-grain" filter="url(#rose-noise)"/>
   </svg>`;
 }
 
@@ -641,10 +653,10 @@ function renderFinale(g: Game): string {
   const opts = finaleOptions(g.ctx, g.state, loadEndings(g.ctx.seed.genre));
   const last = g.state.journal.filter((e) => e.kind !== 'system').slice(-3);
   return `
-  <main class="window finale">
-    <header class="arch arch-tall" style="--tide:${(g.state.pressure / PRESSURE_MAX).toFixed(2)}">
+  <main class="window finale" style="--tide:${(g.state.pressure / PRESSURE_MAX).toFixed(2)}">
+    ${flood()}
+    <header class="arch arch-tall">
       ${archSvg()}
-      ${water()}
       <div class="arch-text">
         <h1 class="region">The last window</h1>
         <p class="arch-line">${opts.automatic ? 'The battle has decided how this ends.' : 'You have earned these endings. Choose the one you can live with.'}</p>
@@ -674,7 +686,7 @@ function renderEpilogue(g: Game): string {
       <div class="arch-text"><h1 class="region">${esc((title ?? '').replace(/\.$/, ''))}</h1></div>
     </header>
     <section class="story epilogue-lines">
-      ${rest.map((l, i) => `<p class="entry pane glass-${i === 0 ? (bad ? 'ruby' : 'amber') : 'clear'} reveal" style="--i:${i}">${esc(l)}</p>`).join('')}
+      ${rest.map((l, i) => `<p class="entry pane glass-${i === 0 ? (bad ? 'ruby' : 'sea') : 'clear'} reveal" style="--i:${i}">${esc(l)}</p>`).join('')}
       <dl class="tally pane glass-clear reveal" style="--i:${rest.length}">
         <div><dt>Seed</dt><dd>${esc(g.seedCode)}</dd></div>
         <div><dt>Played</dt><dd>${Math.round(g.state.clock.minutes)} min</dd></div>
